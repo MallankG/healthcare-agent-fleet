@@ -79,7 +79,7 @@ for exc, status in ((NotFound, 404), (Conflict, 409), (RuleViolation, 422)):
 if config.DB_BACKEND == "memory" and not config.FHIR_BASE_URL:
     seed.memory()  # local development: start with the synthetic baseline
 
-if config.DEV_TICK_SECONDS:
+if config.DEV_TICK_SECONDS and config.WORKERS_ENABLED:
 
     def _dev_tick() -> None:
         try:

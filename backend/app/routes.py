@@ -206,6 +206,8 @@ def audit_log(limit: int = 100, p: Principal = Depends(ops)):
 
 # -- internal (Cloud Scheduler, Pub/Sub push) -------------------------------
 def run_tick() -> dict:
+    if not config.WORKERS_ENABLED:
+        return {"workers_enabled": False}
     return {
         "episodes_due": recovery.tick(),
         "decisions_reapplied": approvals.reconcile(),

@@ -2,6 +2,64 @@
 
 Two ways to run everything without paying. Limits and prices below were read from Google's pricing pages on 2026-11-17; they change, so re-check before relying on them.
 
+## Summary for a zero budget
+
+Checked 2026-11-17. The safest rule: **if no payment card is attached to an account, it cannot charge you.** Google Cloud needs a card even for its free tier; Vercel's and Google AI Studio's free tiers do not.
+
+| Where | Cost | Card needed? | What happens past the free limit |
+| --- | --- | --- | --- |
+| Your own machine (`docker compose up`) | $0 | No | Nothing; there is no limit |
+| GitHub repository and CI | $0 | No | Public repos: unlimited CI minutes. Private repos: 2,000 minutes a month, then CI stops |
+| Vercel Hobby (portal, and possibly the backend) | $0 | No | The project is paused, not billed |
+| Gemini API key from Google AI Studio (the assistant) | $0 | No | Requests are refused until the limit resets |
+| Google Cloud (database, FHIR store, Cloud Run) | $0 inside the allowances below | **Yes** | **You are charged** |
+| Load balancer (`enable_load_balancer`) | About $18 a month | Yes | Off by default; leave it off |
+| Background workers (`enable_workers` / `WORKERS_ENABLED`) | $0 inside allowances, but adds a scheduler job and steady database reads | Yes, on Google Cloud | Off by default |
+
+Ways to show this project on a resume, cheapest and safest first:
+
+1. **Public GitHub repo, plus a short screen recording** of `docker compose up` running. No accounts, no card, no risk. A recording is often more convincing to a reviewer than a link that may be asleep or broken.
+2. **Live portal on Vercel, backend on your machine** for interviews you present yourself. No card.
+3. **Fully live demo.** The backend's data needs somewhere to live that is reachable from the internet. Today that means Google Cloud, which needs a card. A no-card version would need code changes (a different free database for the data); ask if you want that.
+
+Paid items still in the Google Cloud configuration, all off or tiny:
+- **Load balancer:** off by default.
+- **Alert policies:** free until 1 September 2027, then about $1 a month.
+- **Container image storage:** can go a few cents over the 0.5 GB allowance.
+
+## Background workers are off by default
+
+Background work is the scheduled "tick":
+- advancing recovery plans day by day;
+- reminding patients about missed check-ins and escalating;
+- re-notifying overdue reviews;
+- automatic stock checks;
+- replaying decisions whose effect did not run.
+
+It is off by default everywhere, so nothing runs on a schedule and nothing accrues cost on its own.
+
+| Setting | Where | Default |
+| --- | --- | --- |
+| `WORKERS_ENABLED` | Backend environment; `docker compose` | `false`: `/internal/tick` returns `{"workers_enabled": false}` and does nothing |
+| `enable_workers` | Terraform | `false`: no Cloud Scheduler job, no scheduler alert |
+
+With workers off, everything a person does still works:
+- booking;
+- check-ins, including immediate escalation of a bad answer;
+- approving or rejecting orders;
+- drafting supply orders by hand;
+- chat.
+
+What stops is anything that waits for time to pass.
+
+To turn it on locally:
+
+```bash
+WORKERS_ENABLED=true docker compose up --build
+```
+
+On Google Cloud, set `enable_workers = true` in `terraform.tfvars`.
+
 ## Option 1: entirely on your own machine
 
 No cloud account, no card, no limits.
@@ -10,7 +68,7 @@ No cloud account, no card, no limits.
 docker compose up --build
 ```
 
-Then open <http://localhost:3000>. This starts a real FHIR server (HAPI), the Firestore emulator, the backend and the portals, loads synthetic data, and runs background work every 60 seconds. It was verified end to end on 2026-11-17: booking, double-booking rejection, background stock checks, audit and the portal all worked.
+Then open <http://localhost:3000>. This starts a real FHIR server (HAPI), the Firestore emulator, the backend and the portals, loads synthetic data, and (only when `WORKERS_ENABLED=true`) runs background work every 60 seconds. It was verified end to end on 2026-11-17: booking, double-booking rejection, background stock checks, audit and the portal all worked.
 
 What is different from a cloud deployment: development sign-in, events handled in-process instead of through Pub/Sub, no Model Armor screening, data lost when containers are removed.
 
@@ -32,7 +90,7 @@ GOOGLE_API_KEY=your-key docker compose up --build
 | Firestore | Operational state, audit | 1 GiB stored; 50,000 reads, 20,000 writes, 20,000 deletes a day | Point-in-time recovery off (it is billed) |
 | Cloud Healthcare API | FHIR store for scheduling | 1 GiB structured storage; first 25,000 requests a month | Nothing to change; watch the request count (below) |
 | Pub/Sub | Workflow events | 10 GiB of messages a month | — |
-| Cloud Scheduler | Background tick | 3 jobs per billing account | One job, every 15 minutes |
+| Cloud Scheduler | Background tick | 3 jobs per billing account | None while `enable_workers` is false; otherwise one job, every 15 minutes |
 | Secret Manager | Gemini API key | 6 active secret versions, 10,000 accesses a month | One secret, one version |
 | Artifact Registry | Container images | 0.5 GB stored | Keeps only the newest image of each service |
 | Model Armor | Screening chat input and output | 2 million tokens a month | — |

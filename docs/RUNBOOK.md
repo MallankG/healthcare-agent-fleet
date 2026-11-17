@@ -35,7 +35,7 @@ Prerequisites: a Google Cloud project with billing, Terraform 1.9+, `gcloud` aut
 | --- | --- | --- |
 | Workflow events dead-lettered | A step failed ten times | Pull a message from `workflow-events-dead-letter-hold`, read the event type and key, find the error in the backend logs by trace. Fix, then re-publish the same event: handlers are idempotent, so replaying is safe |
 | Backend 5xx responses | Requests are failing | Check the newest revision's logs. If it started with a deploy, roll back first and investigate after |
-| Scheduler tick failing | Episodes are not advancing, overdue reviews are not being re-notified, supply is not being checked | Check the job's last attempt and the backend's `/internal/tick` logs. Ticks are safe to run by hand and safe to run twice |
+| Scheduler tick failing (only exists when `enable_workers` is true) | Episodes are not advancing, overdue reviews are not being re-notified, supply is not being checked | Check the job's last attempt and the backend's `/internal/tick` logs. Ticks are safe to run by hand and safe to run twice |
 | On-call inbox message "A review is overdue" | A clinical escalation or purchase approval has waited more than three reminders | Contact the assignee or their cover directly. For a clinical escalation, treat it as urgent |
 
 ## Incidents

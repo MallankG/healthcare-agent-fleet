@@ -7,6 +7,7 @@ os.environ.update(
     EVENT_BUS="inline",
     FHIR_BASE_URL="",
     RATE_LIMIT_PER_MIN="100000",
+    WORKERS_ENABLED="true",
     CHAT_LIMIT_PER_MIN="100000",
     IP_LIMIT_PER_MIN="100000",
     AUTH_FAIL_LIMIT_PER_MIN="100000",

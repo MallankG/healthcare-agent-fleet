@@ -32,6 +32,9 @@ EVENT_BUS = _get("EVENT_BUS", "pubsub")  # pubsub | inline
 PUBSUB_TOPIC = _get("PUBSUB_TOPIC")  # projects/<p>/topics/workflow-events
 
 SITE_TZ = _get("SITE_TZ", "America/New_York")  # the clinic's timezone; slot times are local to it
+# Background work (recovery steps, reminders, overdue reviews, stock checks).
+# Off by default so nothing runs, or costs, until someone turns it on.
+WORKERS_ENABLED = _get("WORKERS_ENABLED", "false") == "true"
 # Local stacks have no Cloud Scheduler: run the background tick in-process every N seconds.
 DEV_TICK_SECONDS = int(_get("DEV_TICK_SECONDS", "0"))
 RATE_LIMIT_PER_MIN = int(_get("RATE_LIMIT_PER_MIN", "120"))  # per signed-in user, all routes

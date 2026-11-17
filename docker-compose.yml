@@ -39,6 +39,7 @@ services:
       FHIR_AUTH: none
       EVENT_BUS: inline
       DEV_TICK_SECONDS: "60"
+      WORKERS_ENABLED: ${WORKERS_ENABLED:-false}  # WORKERS_ENABLED=true docker compose up to run background work
       CORS_ORIGINS: http://localhost:3000
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       GOOGLE_GENAI_USE_VERTEXAI: "false"

@@ -14,6 +14,11 @@ variable "agent_model" {
   type    = string
   default = "gemini-3.8-flash"
 }
+variable "enable_workers" {
+  type        = bool
+  default     = false
+  description = "Create the scheduler job that drives background work. Off = no scheduled runs at all."
+}
 variable "tick_schedule" {
   type        = string
   default     = "*/15 * * * *"
@@ -83,6 +88,7 @@ resource "google_cloud_run_v2_service" "backend" {
           OIDC_JWKS_URL       = var.oidc_jwks_url
           INTERNAL_INVOKER_SA = google_service_account.invoker.email
           INTERNAL_AUDIENCE   = local.internal_audience
+          WORKERS_ENABLED     = var.enable_workers ? "true" : "false"
           DB_BACKEND          = "firestore"
           EVENT_BUS           = "pubsub"
           PUBSUB_TOPIC        = google_pubsub_topic.workflow_events.id
@@ -225,6 +231,7 @@ resource "google_service_account_iam_member" "pubsub_mints_invoker_tokens" {
 }
 
 resource "google_cloud_scheduler_job" "tick" {
+  count            = var.enable_workers ? 1 : 0
   name             = "hygieia-tick"
   region           = var.region
   schedule         = var.tick_schedule

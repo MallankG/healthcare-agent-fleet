@@ -66,7 +66,7 @@ Open <http://localhost:3000> and pick a synthetic user. Try: sign in as Dr. Kim 
 
 The assistant tab needs model access (a Google Cloud project with Vertex AI, and `gcloud auth application-default login`). Without it the assistant replies that it is unavailable and the rest of the portal works.
 
-Background work (recovery steps, overdue reminders, stock checks) runs when the scheduler calls `POST /internal/tick`. Locally, call it yourself with a `system` token.
+Background work (recovery steps, overdue reminders, stock checks) is **off by default** to keep everything free; set `WORKERS_ENABLED=true` to turn it on. It runs when the scheduler calls `POST /internal/tick`; locally, call it yourself with a `system` token, or use `docker compose`, which runs it every minute when enabled.
 
 ## Test it
 

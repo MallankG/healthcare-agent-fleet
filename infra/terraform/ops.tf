@@ -142,12 +142,13 @@ resource "google_monitoring_alert_policy" "backend_errors" {
 # Reviews stuck past their deadline are paged from inside the app (see
 # recovery.remind_overdue_reviews); this catches the scheduler itself failing.
 resource "google_monitoring_alert_policy" "tick_failing" {
+  count        = var.enable_workers ? 1 : 0
   display_name = "Hygieia: scheduler tick failing"
   combiner     = "OR"
   conditions {
     display_name = "Tick job attempts are erroring"
     condition_matched_log {
-      filter = "resource.type = \"cloud_scheduler_job\" AND resource.labels.job_id = \"${google_cloud_scheduler_job.tick.name}\" AND severity >= ERROR"
+      filter = "resource.type = \"cloud_scheduler_job\" AND resource.labels.job_id = \"${google_cloud_scheduler_job.tick[0].name}\" AND severity >= ERROR"
     }
   }
   alert_strategy {

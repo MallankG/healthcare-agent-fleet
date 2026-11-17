@@ -97,3 +97,11 @@ def test_scheduled_check_opens_cases_as_system_and_decision_side_effects_are_rec
     assert client.post("/internal/tick", headers=SYSTEM).json()["decisions_reapplied"] == 1
     assert db.get("purchase_orders", case["po_id"])["status"] == "transmitted"
     assert client.post("/internal/tick", headers=SYSTEM).json()["decisions_reapplied"] == 0
+
+
+def test_background_work_does_nothing_while_workers_are_off(client, monkeypatch):
+    from app import config
+
+    monkeypatch.setattr(config, "WORKERS_ENABLED", False)
+    assert client.post("/internal/tick", headers=SYSTEM).json() == {"workers_enabled": False}
+    assert db.query("supply_cases") == []

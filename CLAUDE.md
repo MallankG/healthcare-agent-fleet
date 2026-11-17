@@ -14,5 +14,6 @@ on a human. Update it in the same commit as any work you do.
 - Every handler reachable from an event must be idempotent (deterministic document IDs, create-if-absent).
 - No patient-identifying or clinical content in logs.
 - Mark a deliberate shortcut with a `ponytail:` comment naming the limit and the upgrade path.
+- Background workers stay off by default (`WORKERS_ENABLED=false`, `enable_workers = false`).
 - Everything must run on free tiers: `free_tier = true` stays the Terraform default and `docker compose up` must keep working (see docs/COSTS.md).
 - Run `make check` before every commit. Work on a branch, not `main`.
