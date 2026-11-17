@@ -1,0 +1,40 @@
+"""Settings, read once from the environment. Defaults are the production-safe
+choice; local development opts out explicitly (see .env.example)."""
+import os
+
+
+def _get(name: str, default: str = "") -> str:
+    return os.environ.get(name, default)
+
+
+AUTH_MODE = _get("AUTH_MODE", "oidc")  # oidc | dev
+AUTH_JWT_SECRET = _get("AUTH_JWT_SECRET")  # dev mode only
+OIDC_ISSUER = _get("OIDC_ISSUER")
+OIDC_AUDIENCE = _get("OIDC_AUDIENCE")
+OIDC_JWKS_URL = _get("OIDC_JWKS_URL")
+OIDC_ROLE_CLAIM = _get("OIDC_ROLE_CLAIM", "role")
+# Google-signed tokens from this service account are the `system` principal
+# (Pub/Sub push, Cloud Scheduler).
+INTERNAL_INVOKER_SA = _get("INTERNAL_INVOKER_SA")
+INTERNAL_AUDIENCE = _get("INTERNAL_AUDIENCE")
+
+DB_BACKEND = _get("DB_BACKEND", "firestore")  # firestore | memory
+FHIR_BASE_URL = _get("FHIR_BASE_URL")  # empty => in-memory scheduling (dev/test only)
+FHIR_AUTH = _get("FHIR_AUTH", "google")  # google | none | smart
+EVENT_BUS = _get("EVENT_BUS", "pubsub")  # pubsub | inline
+PUBSUB_TOPIC = _get("PUBSUB_TOPIC")  # projects/<p>/topics/workflow-events
+
+RATE_LIMIT_PER_MIN = int(_get("RATE_LIMIT_PER_MIN", "120"))
+CORS_ORIGINS = [o for o in _get("CORS_ORIGINS").split(",") if o]
+AGENT_MODEL = _get("AGENT_MODEL", "gemini-3.5-flash")
+GCP_PROJECT = _get("GOOGLE_CLOUD_PROJECT")
+GCP_LOCATION = _get("GOOGLE_CLOUD_LOCATION", "us-central1")
+AGENT_ENGINE_ID = _get("AGENT_ENGINE_ID")  # set => managed sessions + Memory Bank
+MODEL_ARMOR_TEMPLATE = _get("MODEL_ARMOR_TEMPLATE")  # projects/<p>/locations/<l>/templates/<t>
+
+if AUTH_MODE == "dev" and len(AUTH_JWT_SECRET) < 32:
+    raise RuntimeError("AUTH_MODE=dev needs AUTH_JWT_SECRET of at least 32 characters")
+if AUTH_MODE == "oidc" and not (OIDC_ISSUER and OIDC_AUDIENCE and OIDC_JWKS_URL):
+    raise RuntimeError("AUTH_MODE=oidc needs OIDC_ISSUER, OIDC_AUDIENCE and OIDC_JWKS_URL")
+if AUTH_MODE not in ("dev", "oidc"):
+    raise RuntimeError(f"unknown AUTH_MODE {AUTH_MODE!r}")
