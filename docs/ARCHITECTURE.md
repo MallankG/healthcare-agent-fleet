@@ -44,18 +44,22 @@ flowchart TB
 
 ## Components
 
-| Component | Responsibility | Today |
-| --- | --- | --- |
-| Frontend | Three role-specific portals. Holds no secrets and makes no authorization decisions | Stubs |
-| Backend API | The only path to data. Verifies tokens, enforces roles and ownership, runs workflows | Working |
-| Deterministic services | Scheduling rules, review queue. Pure business logic | Working, in-memory |
-| Capability registry | Maps capability names to handlers | Working, in-process |
-| Workflows | Recovery episodes and supply replenishment, composed of capability calls | Working, inline only |
-| Agent runtime | Hosts ADK agents. Agents reach data only through backend tools | Agent defined |
-| FHIR store | System of record for scheduling resources | Terraform written |
-| Firestore | Operational state: episodes, reviews, purchase orders, audit log | Terraform written |
-| Pub/Sub + Scheduler | Step delivery and wake-ups for long-running workflows | Topics in Terraform |
-| Gateway + Model Armor | Egress allowlist and content inspection for agent traffic | Not started |
+| Component | Responsibility | Code | State |
+| --- | --- | --- | --- |
+| Frontend | Three role-specific portals. Holds no secrets and makes no authorization decisions | `frontend/app/` | Built; development sign-in only |
+| Backend API | The only path to data. Verifies tokens, enforces roles and ownership | `routes.py`, `auth.py` | Built, tested |
+| Scheduling | Booking rules; repository with in-memory and FHIR implementations | `scheduling.py`, `fhir.py` | Built; FHIR verified against HAPI, not against Cloud Healthcare API |
+| Document store | Operational state; in-memory and Firestore implementations behind one contract | `db.py` | Built; Firestore verified against the emulator |
+| Approvals | Review queue, separation of duties, multi-approver, deadlines | `approvals.py` | Built, tested |
+| Capability registry | Capability to handler map, with on/off flags | `capabilities.py` | Built, in-process |
+| Event bus | Inline (dev/test) or Pub/Sub with push delivery | `events.py` | Built; Pub/Sub path unverified |
+| Recovery | Episodes, check-ins, rule evaluation, escalation | `recovery.py` | Built, tested |
+| Supply | Stock checks, quotes, draft orders, transmit | `supply.py`, `supplier.py` | Built against a synthetic supplier |
+| Agent | Patient Access agent and chat runner | `agent.py`, `chat.py`, `managed.py` | Built; tested with a scripted model only |
+| Guardrails | Model Armor screening, fail closed | `guard.py`, `model_armor.py` | Built; unverified against the live service |
+| Audit and tracing | Append-only audit entries; trace ID on every log line | `audit.py`, `trace.py` | Built, tested |
+| External FHIR auth | SMART Backend Services, for a hospital's own server | `smart.py` | Built; unverified against a real EHR |
+| Infrastructure | Cloud Run, Firestore, FHIR store, Pub/Sub, Scheduler, IAM, alerts | `infra/terraform/` | Validates; never applied |
 
 ## Request flows
 
@@ -82,7 +86,7 @@ sequenceDiagram
   AG-->>Patient: confirmation
 ```
 
-The agent never sees or chooses a patient ID. `/chat` is not built yet; the tools and the state contract are in [backend/app/agent.py](../backend/app/agent.py).
+The agent never sees or chooses a patient ID. The session is looked up by (patient, session ID), so one patient cannot continue another's conversation. See [backend/app/chat.py](../backend/app/chat.py) and [backend/app/agent.py](../backend/app/agent.py).
 
 ### Recovery escalation
 
@@ -120,7 +124,7 @@ Rules that follow from this:
 - Log identifiers and event types, not message text or clinical content.
 - A new agent gets a new identity and an explicit tool list. It does not inherit another agent's permissions.
 
-Today's gaps against this table: tokens are dev-grade shared-secret JWTs; there is no audit log, rate limiting, gateway or Model Armor. These are M1 and M3 in the [roadmap](prd/README.md).
+Gaps against this table today: the portal uses a development sign-in; the audit log is in the ordinary document store rather than tamper-resistant storage; rate limiting is per instance; the agent gateway and per-agent identities are not built. See [SECURITY.md](SECURITY.md) for the threat model and [READINESS.md](READINESS.md) for the gates.
 
 ## Data
 
@@ -132,12 +136,13 @@ Today's gaps against this table: tokens are dev-grade shared-secret JWTs; there 
 | Audit log | Firestore now; append-only export to BigQuery or locked storage before real data | Retention and tamper resistance |
 | Conversation memory | Memory Bank, scoped per patient | Preferences across sessions |
 
-Slot booking must be atomic. In-memory this is a lock; against FHIR it is a conditional update on the Slot's version (`If-Match`), retried on conflict.
+Slot booking must be atomic. In-memory this is a lock; against FHIR it is one transaction bundle: a conditional update of the Slot (`If-Match` on its version) plus creation of the Appointment. A version conflict fails the whole bundle and the caller gets a 409.
 
-## Long-running workflows (M2 design)
+## Long-running workflows
 
 - One Firestore document per episode holds its state and next due time.
-- Every step is a Pub/Sub message carrying `episode_id` and a step ID. Handlers are idempotent: a step that already ran is a no-op.
+- Every step is an event carrying `episode_id` and a step number. Handlers are idempotent: side effects write documents with IDs derived from the event key (`db.create` fails if present), and the state change is conditional on the step number.
+- A human decision and its side effect are separate steps. If the process dies between them, the scheduler tick finds the decided-but-unapplied review and re-publishes it.
 - Cloud Scheduler publishes a tick; a handler finds due episodes and enqueues their next step.
 - Failed messages go to the dead-letter topic and raise an alert.
 

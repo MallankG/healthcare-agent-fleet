@@ -21,6 +21,13 @@ INTERNAL_AUDIENCE = _get("INTERNAL_AUDIENCE")
 DB_BACKEND = _get("DB_BACKEND", "firestore")  # firestore | memory
 FHIR_BASE_URL = _get("FHIR_BASE_URL")  # empty => in-memory scheduling (dev/test only)
 FHIR_AUTH = _get("FHIR_AUTH", "google")  # google | none | smart
+# How this site codes the service on a Slot (Slot.serviceType.coding.system).
+FHIR_SERVICE_SYSTEM = _get("FHIR_SERVICE_SYSTEM", "https://hygieia.example/fhir/service")
+SMART_TOKEN_URL = _get("SMART_TOKEN_URL")
+SMART_CLIENT_ID = _get("SMART_CLIENT_ID")
+SMART_KEY_ID = _get("SMART_KEY_ID")
+SMART_PRIVATE_KEY = _get("SMART_PRIVATE_KEY")  # PEM, from a secret, never from a file in the repo
+SMART_SCOPE = _get("SMART_SCOPE", "system/Slot.rs system/Schedule.rs system/Appointment.cruds")
 EVENT_BUS = _get("EVENT_BUS", "pubsub")  # pubsub | inline
 PUBSUB_TOPIC = _get("PUBSUB_TOPIC")  # projects/<p>/topics/workflow-events
 
@@ -39,3 +46,7 @@ if AUTH_MODE == "oidc" and not (OIDC_ISSUER and OIDC_AUDIENCE and OIDC_JWKS_URL)
     raise RuntimeError("AUTH_MODE=oidc needs OIDC_ISSUER, OIDC_AUDIENCE and OIDC_JWKS_URL")
 if AUTH_MODE not in ("dev", "oidc"):
     raise RuntimeError(f"unknown AUTH_MODE {AUTH_MODE!r}")
+if FHIR_BASE_URL and FHIR_AUTH not in ("google", "none", "smart"):
+    raise RuntimeError(f"unknown FHIR_AUTH {FHIR_AUTH!r}")
+if FHIR_BASE_URL and FHIR_AUTH == "smart" and not (SMART_TOKEN_URL and SMART_CLIENT_ID and SMART_PRIVATE_KEY):
+    raise RuntimeError("FHIR_AUTH=smart needs SMART_TOKEN_URL, SMART_CLIENT_ID and SMART_PRIVATE_KEY")

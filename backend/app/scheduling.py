@@ -47,6 +47,12 @@ def book(patient_id: str, slot_id: str, actor: str, version: str | None = None) 
     _bookable(slot_id)
     appt = repo.book(patient_id, slot_id)
     audit.record(actor, "appointment.book", f"appointments/{appt['id']}", version=version)
+    outreach.send(
+        f"booked-{appt['id']}",
+        patient_id,
+        f"Your {appt['service']} appointment at {appt['location']} is booked for {appt['start']} (UTC). "
+        "You can change or cancel it in the portal.",
+    )
     return appt
 
 

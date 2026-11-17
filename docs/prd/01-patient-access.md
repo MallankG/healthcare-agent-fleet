@@ -1,6 +1,6 @@
 # PRD 01: Patient access
 
-**Milestone:** M1. **Status:** API and agent tools exist; no chat endpoint or UI.
+**Milestone:** M1. **Status:** built and tested end to end with a scripted model and a real FHIR server. Not yet run against a real model or deployed.
 
 ## Problem
 
@@ -15,18 +15,18 @@ Booking, rescheduling and cancelling appointments takes phone calls during offic
 
 | ID | Requirement | Priority | State |
 | --- | --- | --- | --- |
-| PA-1 | A patient can search free slots by service and location | Must | Done (API) |
-| PA-2 | A patient can book a free slot; two patients can never hold the same slot | Must | Done (API, in-memory) |
-| PA-3 | A patient can list and cancel their own appointments; cancelling frees the slot | Must | Done (API) |
-| PA-4 | A patient can never see, change or infer another patient's appointments | Must | Done, tested |
-| PA-5 | A patient can do all of the above by chatting with the access agent | Must | Tools done; `/chat` not built |
-| PA-6 | The agent confirms the specific slot before booking | Must | In agent instruction; needs evaluation |
-| PA-7 | A patient can reschedule in one step (book new, release old, atomically) | Must | Not started |
-| PA-8 | The agent remembers stated preferences (location, time of day) across sessions | Should | Not started (M3) |
-| PA-9 | A patient can join a waitlist and be offered a freed slot | Should | Not started |
-| PA-10 | The agent refuses clinical questions and directs the patient to their care team or emergency services | Must | In agent instruction; needs evaluation |
-| PA-11 | Booking rules (notice period, referral required, visit type) are enforced by the backend | Must | Not started |
-| PA-12 | Confirmation and reminder messages are sent on booking and before the visit | Should | Not started |
+| PA-1 | A patient can search free slots by service and location | Must | Done |
+| PA-2 | A patient can book a free slot; two patients can never hold the same slot | Must | Done; verified against a real FHIR server with 12-way and 50-way concurrency tests |
+| PA-3 | A patient can list and cancel their own appointments; cancelling frees the slot | Must | Done |
+| PA-4 | A patient can never see, change or infer another patient's appointments | Must | Done, tested (API and agent) |
+| PA-5 | A patient can do all of the above by chatting with the access agent | Must | Done with a scripted model; never run against a real model |
+| PA-6 | The agent confirms the specific slot before booking | Must | In the agent instruction; evaluation cases written, not yet run on a real model |
+| PA-7 | A patient can reschedule in one step (book new, release old, atomically) | Must | Done; one FHIR transaction |
+| PA-8 | The agent remembers stated preferences (location, time of day) across sessions | Should | Wired to Memory Bank; unverified (needs a project) |
+| PA-9 | A patient can join a waitlist and be offered a freed slot | Should | Done: told when a slot opens, never auto-booked |
+| PA-10 | The agent refuses clinical questions and directs the patient to their care team or emergency services | Must | In the agent instruction; 10 evaluation cases written, not yet run on a real model |
+| PA-11 | Booking rules (notice period, referral required, visit type) are enforced by the backend | Must | Partly: minimum notice enforced; referral and visit-type rules not started |
+| PA-12 | Confirmation and reminder messages are sent on booking and before the visit | Should | Partly: confirmation sent to the portal inbox; pre-visit reminders and SMS/email not started |
 
 ## Behaviour that must hold
 

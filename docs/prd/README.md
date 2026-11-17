@@ -40,11 +40,11 @@ Each milestone ends in something demonstrable. Real patient data is not allowed 
 | Milestone | Outcome | Main work |
 | --- | --- | --- |
 | **M0 Scaffold** (done) | Safety properties proven in tests on synthetic in-memory data | Backend API, capability registry, approval boundary, agent definition, Terraform baseline |
-| **M1 Real foundations** | A patient signs in and books by form or chat against real stores | OIDC sign-in; FHIR store and Firestore replace in-memory data; `/chat` endpoint; patient portal; audit log; deploy pipeline to a dev project |
-| **M2 Long-running recovery** | An episode runs for days unattended and escalates correctly | Pub/Sub and Scheduler workflow; outreach channel; clinician workspace |
-| **M3 Managed fleet** | Agents run with their own identities behind the gateway, with memory | Agent runtime, Memory Bank, Agent Identity, Gateway, Model Armor; ops command centre; supply workflow end to end |
-| **M4 Production readiness** | Cleared to pilot with one hospital on real data | Evaluation suite as a release gate; penetration test; BAAs; backup and restore drill; on-call and runbooks; clinical sign-off on thresholds |
-| **M5 Pilot** | One department live | Integration with the hospital's record and scheduling systems |
+| **M1 Real foundations** (code done; not deployed) | A patient signs in and books by form or chat against real stores | OIDC sign-in; FHIR store and Firestore replace in-memory data; `/chat` endpoint; patient portal; audit log; deploy pipeline to a dev project |
+| **M2 Long-running recovery** (code done) | An episode runs for days unattended and escalates correctly | Pub/Sub and Scheduler workflow; outreach channel; clinician workspace |
+| **M3 Managed fleet** (partly: gateway and per-agent identity open) | Agents run with their own identities behind the gateway, with memory | Agent runtime, Memory Bank, Agent Identity, Gateway, Model Armor; ops command centre; supply workflow end to end |
+| **M4 Production readiness** (engineering parts done; human gates open, see [READINESS](../READINESS.md)) | Cleared to pilot with one hospital on real data | Evaluation suite as a release gate; penetration test; BAAs; backup and restore drill; on-call and runbooks; clinical sign-off on thresholds |
+| **M5 Pilot** (adapter only; needs a hospital) | One department live | Integration with the hospital's record and scheduling systems |
 
 ## Product-level success measures
 

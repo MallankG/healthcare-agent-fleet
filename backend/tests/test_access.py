@@ -84,7 +84,8 @@ def test_waitlist_is_told_when_a_slot_frees_but_nothing_is_booked_for_them(clien
     inbox = client.get("/messages", headers=BOB).json()
     assert len(inbox) == 1 and "has opened" in inbox[0]["body"] and "emergency" in inbox[0]["body"]
     assert client.get("/appointments", headers=BOB).json() == []
-    assert client.get("/messages", headers=ALICE).json() == []
+    [confirmation] = client.get("/messages", headers=ALICE).json()  # Alice only sees her own booking confirmation
+    assert "is booked for" in confirmation["body"]
 
 
 def test_reads_and_writes_are_audited_without_content(client):

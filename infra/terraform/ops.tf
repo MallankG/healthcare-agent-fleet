@@ -40,7 +40,8 @@ resource "google_service_account_iam_member" "github_impersonates_deployer" {
 }
 
 resource "google_project_iam_member" "deployer" {
-  for_each = toset(["roles/run.developer", "roles/artifactregistry.writer"])
+  # aiplatform.user lets the deploy workflow run the agent evaluation gate.
+  for_each = toset(["roles/run.developer", "roles/artifactregistry.writer", "roles/aiplatform.user"])
   project  = var.project_id
   role     = each.value
   member   = "serviceAccount:${google_service_account.deployer.email}"

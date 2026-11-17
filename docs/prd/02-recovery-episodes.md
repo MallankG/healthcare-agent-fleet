@@ -1,6 +1,6 @@
 # PRD 02: Recovery episodes
 
-**Milestone:** M2. **Status:** check-in and escalation rule exist and run inline; nothing is long-running yet.
+**Milestone:** M2. **Status:** built and tested, including a simulated seven-day run and redelivery faults. Outreach reaches the portal inbox only. Rules are synthetic.
 
 ## Problem
 
@@ -19,19 +19,19 @@ A **recovery episode** starts at discharge and runs for a defined period (days t
 
 | ID | Requirement | Priority | State |
 | --- | --- | --- | --- |
-| RE-1 | Staff can start an episode for a patient from a procedure-specific plan | Must | Not started |
-| RE-2 | The episode sends scheduled check-ins over the patient's chosen channel | Must | Not started |
-| RE-3 | A patient can submit a structured check-in (pain score, fever, plan-specific questions) | Must | Partly: pain and fever via API |
-| RE-4 | Risk is evaluated by fixed, versioned rules approved by clinicians | Must | Rule exists; thresholds are placeholders, not clinically approved |
+| RE-1 | Staff can start an episode for a patient from a procedure-specific plan | Must | Done (clinician workspace) |
+| RE-2 | The episode sends scheduled check-ins over the patient's chosen channel | Must | Done to the portal inbox; SMS/email/voice not started |
+| RE-3 | A patient can submit a structured check-in (pain score, fever, plan-specific questions) | Must | Done: pain, fever, free-text note |
+| RE-4 | Risk is evaluated by fixed, versioned rules approved by clinicians | Must | Done as versioned data; the seeded rules are synthetic and **not clinically approved** |
 | RE-5 | An escalation creates a review visible only to clinicians, with the triggering data and reason | Must | Done, tested |
-| RE-6 | A clinician records a decision; the system records who and when | Must | Done (who); timestamp not yet |
-| RE-7 | An episode survives restarts and deploys and resumes on schedule | Must | Not started |
-| RE-8 | A missed check-in triggers a reminder, then an escalation after a defined number of misses | Must | Not started |
-| RE-9 | Every step is idempotent: a redelivered message never sends a duplicate outreach or review | Must | Not started |
-| RE-10 | Escalations are routed to the patient's care team, not to all clinicians | Must | Not started |
-| RE-11 | Unacknowledged escalations re-notify and then page a fallback after a set time | Must | Not started |
-| RE-12 | The patient sees their recovery timeline and next step in the portal | Should | Not started |
-| RE-13 | Adherence (check-ins answered, tasks done) is tracked per episode | Should | Not started |
+| RE-6 | A clinician records a decision; the system records who and when | Must | Done: who and when |
+| RE-7 | An episode survives restarts and deploys and resumes on schedule | Must | Done: state in the store, driven by scheduler ticks; tested over a simulated 7 days |
+| RE-8 | A missed check-in triggers a reminder, then an escalation after a defined number of misses | Must | Done, tested |
+| RE-9 | Every step is idempotent: a redelivered message never sends a duplicate outreach or review | Must | Done, tested with redelivery and a mid-step crash |
+| RE-10 | Escalations are routed to the patient's care team, not to all clinicians | Must | Done, tested |
+| RE-11 | Unacknowledged escalations re-notify and then page a fallback after a set time | Must | Done: hourly re-notification, on-call after three; tested |
+| RE-12 | The patient sees their recovery timeline and next step in the portal | Should | Partly: check-in history shown; no forward timeline |
+| RE-13 | Adherence (check-ins answered, tasks done) is tracked per episode | Should | Partly: missed check-ins counted per episode; no adherence report |
 
 ## Behaviour that must hold
 

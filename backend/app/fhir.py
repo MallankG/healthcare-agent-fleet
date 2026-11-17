@@ -14,7 +14,7 @@ import httpx
 from . import clock, config
 from .errors import Conflict, NotFound
 
-SERVICE_SYSTEM = "https://hygieia.example/fhir/service"
+SERVICE_SYSTEM = config.FHIR_SERVICE_SYSTEM
 
 
 class MemoryScheduling:
@@ -301,7 +301,14 @@ class FhirScheduling:
 def _build():
     if not config.FHIR_BASE_URL:
         return MemoryScheduling()
-    auth = _google_auth() if config.FHIR_AUTH == "google" else None
+    if config.FHIR_AUTH == "google":
+        auth = _google_auth()
+    elif config.FHIR_AUTH == "smart":
+        from .smart import SmartAuth
+
+        auth = SmartAuth()
+    else:
+        auth = None  # FHIR_AUTH=none: local test servers only
     return FhirScheduling(config.FHIR_BASE_URL, auth)
 
 

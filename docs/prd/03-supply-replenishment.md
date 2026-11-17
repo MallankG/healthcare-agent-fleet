@@ -1,6 +1,6 @@
 # PRD 03: Supply replenishment
 
-**Milestone:** M3. **Status:** stock check, draft purchase order and approval gate exist and are tested on synthetic stock.
+**Milestone:** M3. **Status:** built and tested end to end against a synthetic supplier. Inventory and procurement "agents" are deterministic handlers; no model is in this path.
 
 ## Problem
 
@@ -19,17 +19,17 @@ A **replenishment case** opens when an item falls below its reorder point. Inven
 
 | ID | Requirement | Priority | State |
 | --- | --- | --- | --- |
-| SR-1 | Stock levels are checked against per-item reorder points | Must | Done (on demand) |
+| SR-1 | Stock levels are checked against per-item reorder points | Must | Done |
 | SR-2 | A drafted purchase order has status `draft` and has no external effect | Must | Done, tested |
 | SR-3 | Only a human with the required role can authorise or reject; the decision is final and attributed | Must | Done, tested |
-| SR-4 | No agent identity holds permission to authorise spend | Must | Holds by construction today; needs IAM enforcement in M3 |
-| SR-5 | The person who triggered a case cannot approve its order | Must | Not started |
-| SR-6 | Checks run on a schedule; at most one open case per item | Must | Not started |
-| SR-7 | Orders above a configurable value need a second approver | Should | Not started |
-| SR-8 | The procurement agent requests a quote and lead time from the supplier before drafting | Should | Not started |
-| SR-9 | The approver sees item, quantity, price, supplier, current stock and usage trend | Should | Not started |
-| SR-10 | An authorised order is transmitted to the supplier exactly once | Must | Not started |
-| SR-11 | Ops can see every open case and its state | Should | Not started |
+| SR-4 | No agent identity holds permission to authorise spend | Must | Machine identities are rejected by the API (tested); cloud IAM is in Terraform, unapplied |
+| SR-5 | The person who triggered a case cannot approve its order | Must | Done, tested |
+| SR-6 | Checks run on a schedule; at most one open case per item | Must | Done, tested |
+| SR-7 | Orders above a configurable value need a second approver | Should | Done: two different approvers above 5,000; tested |
+| SR-8 | The procurement agent requests a quote and lead time from the supplier before drafting | Should | Done against a synthetic supplier |
+| SR-9 | The approver sees item, quantity, price, supplier, current stock and usage trend | Should | Partly: item, quantity, total, flags, stock on hand shown; no usage trend |
+| SR-10 | An authorised order is transmitted to the supplier exactly once | Must | Done via an idempotency key; tested with redelivery. Depends on the real supplier honouring the key |
+| SR-11 | Ops can see every open case and its state | Should | Done (ops command center) |
 
 ## Behaviour that must hold
 

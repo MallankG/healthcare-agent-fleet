@@ -4,117 +4,96 @@ Working notes for whoever (human or model) continues this build. Keep it current
 
 **Goal set by the owner:** build the whole project through every roadmap milestone in [docs/prd/README.md](docs/prd/README.md), using gstack, and keep this file good enough that another model can take over mid-way.
 
+**Where it stands in one paragraph:** everything that can be built and proven without a cloud project, a real model, or other people is built and tested. No milestone is fully "reached" in the roadmap's sense, because each one ends in something running for real, and nothing has been deployed. The remaining work is listed under "Next, in order" and "Blocked on a human".
+
 ## How to work here
 
-- Branch: `build/milestones` (pushed). `main` holds the M0 scaffold. Do not commit to `main` directly.
-- Verify: `make check` (backend tests, then frontend build). gstack's `/verify` runs the same command via the `gstack:verify:` line in [CLAUDE.md](CLAUDE.md).
-- Commit after each milestone slice with tests green, update the status table below, push the branch.
+- Branch: `build/milestones` (pushed, CI green). `main` holds the M0 scaffold. Do not commit to `main` directly; the owner has not yet been asked whether to merge.
+- Verify: `make check` (backend tests, then frontend build). gstack's `/verify` runs the same command through the `gstack:verify:` line in [CLAUDE.md](CLAUDE.md); it needs `gstack-checks trust` or `--allow-repo-commands` the first time. That declared check passes. gstack's separate `tests` lane reports FAIL because the repo has no `.gstack/pregate.json` mapping files to tests and its default runner does not know to run pytest from `backend/`; `gstack-checks run` prints a starter policy. Setting that up is open (it is toolchain configuration, not a failing test).
+- gstack itself wants two one-time answers from the owner that were deferred: whether to upgrade gstack, and whether to add its skill-routing rules to `CLAUDE.md`. Ask them once; do not decide for them.
 - Rules that must not be broken are in [CLAUDE.md](CLAUDE.md).
+- Local servers for a browser check are defined in `.claude/launch.json` (`backend` on 8000, `frontend` on 3000).
 
 ## Status
 
-Legend: done = built and tested locally. built-unverified = code exists but could not be exercised (needs a GCP project, model access or a third party). human = cannot be done by writing code.
+Legend: **done** = built and passing automated tests. **unverified** = code exists but has never run against the real thing. **human** = cannot be done by writing code.
 
-| Milestone | State | Notes |
+| Milestone | Code | What stops it being "reached" |
 | --- | --- | --- |
-| M0 Scaffold | done | On `main`, CI green |
-| M1 Real foundations | in progress | See checklist |
-| M2 Long-running recovery | not started | |
-| M3 Managed fleet | not started | |
-| M4 Production readiness | not started | Several gates are human-only |
-| M5 Pilot | not started | Needs a real hospital; only the integration adapter is buildable |
+| M0 Scaffold | done, on `main` | — |
+| M1 Real foundations | done | Never deployed. Portal sign-in is a dev user picker (identity provider not chosen). Agent never run on a real model |
+| M2 Long-running recovery | done | Pub/Sub and Scheduler path unverified. Outreach only reaches the portal inbox |
+| M3 Managed fleet | mostly done | Agent gateway and per-agent identities not built. Memory Bank and Model Armor unverified |
+| M4 Production readiness | engineering parts done | Evaluations never run on a real model. Pen test, agreements, clinical sign-off, restore drill are human work. See [docs/READINESS.md](docs/READINESS.md) |
+| M5 Pilot | adapter and guide only | Needs a partner hospital |
 
-## Environment facts (checked 2026-11-17)
+Per-requirement state is in the PRD tables ([01](docs/prd/01-patient-access.md), [02](docs/prd/02-recovery-episodes.md), [03](docs/prd/03-supply-replenishment.md), [04](docs/prd/04-fleet-platform.md)). What each part was actually verified against is in [docs/READINESS.md](docs/READINESS.md).
 
-- macOS, Python 3.13 via `uv`, Node 26, Docker running, Java 17 present.
-- `gcloud` is installed with application-default credentials, but **no project is configured**. Nothing has been deployed and no cloud resource exists. Do not create billable resources without the owner's go-ahead.
-- No Gemini or Vertex API key in the environment, so the agent has never talked to a real model. Agent behaviour is tested with a scripted fake model.
-- The disk is nearly full (about 6 GB free at the time of writing). Large Docker images or `node_modules` copies can fill it; check `df -h` before pulling images.
-- Terraform is not installed locally; validate with `docker run --rm -v "$PWD":/w -w /w hashicorp/terraform:1.9 validate` from `infra/terraform` (delete `.terraform/` afterwards).
+Test count at last update: 58 passing, 12 skipped locally (the skipped ones are integration tests that run in CI against HAPI FHIR and the Firestore emulator).
+
+## Next, in order
+
+Things a model can do without anyone's help:
+
+1. **Automated UI tests.** The portals have only had a manual browser walkthrough (booking, supply drafting). Add Playwright tests for the three main flows.
+2. **Pre-visit reminders (PA-12).** Needs a way to list upcoming appointments across patients from the scheduling repository; add a `search_appointments(after, before)` method to both implementations and a step in the tick.
+3. **Forward recovery timeline for patients (RE-12)** and an adherence summary for clinicians (RE-13). Data is already in `episodes` and `checkins`.
+4. **Audit export (T18 in [docs/SECURITY.md](docs/SECURITY.md)).** A log sink to a locked bucket in Terraform; audit entries are already emitted as JSON log lines.
+5. **Content security policy** header in `frontend/next.config.ts`; dependency and secret scanning in CI.
+6. **Per-document lock** in `FirestoreDB.update` instead of the global one, if throughput matters.
+7. **Referral and visit-type booking rules (PA-11).** Needs a decision on where those rules live.
+8. **Full-stack integration test**: run the API test-suite with `DB_BACKEND=firestore` and `FHIR_BASE_URL` set, not only the per-store contract tests. Today's tests reset state with `seed.memory()`, so this needs a backend-agnostic reset.
+
+Things that need the owner first: see the next section.
+
+## Blocked on a human
+
+| Item | What is needed | What it unblocks |
+| --- | --- | --- |
+| A GCP project with billing, and a go-ahead to create resources | Owner decision. Creating resources costs money | Every "unverified" item; follow [docs/RUNBOOK.md](docs/RUNBOOK.md) "First deployment" |
+| The current Gemini model ID | Check in Vertex AI; `gemini-3.5-flash` came from the Devpost page and is unconfirmed | Running the agent and `python -m evals.run` |
+| Identity provider choice | Owner decision | Real portal sign-in; then delete the dev picker path from production builds |
+| Agent gateway, agent identity, agent registry | Current provider documentation for the Terraform resources. They were not written because the resource names could not be verified offline | FP-4, FP-10 |
+| Outreach channels | Provider accounts and consent rules | SMS/email/voice |
+| Merge `build/milestones` to `main` | Owner decision | — |
+| Agreements, penetration test, clinical sign-off, pilot hospital | People | M4 gates, M5 |
 
 ## Design decisions already made
 
 Follow these unless there is a concrete reason not to; record any change here.
 
-1. **Two storage seams, each with a memory and a cloud implementation.** `db.py` is a small document store (memory, Firestore). `fhir.py` is the scheduling repository (memory, FHIR R4 over HTTP). Chosen by env (`DB_BACKEND`, `FHIR_BASE_URL`). Domain code never touches a backend directly.
+1. **Two storage seams, each with a memory and a cloud implementation.** `db.py` is a small document store (memory, Firestore). `fhir.py` is the scheduling repository (memory, FHIR R4 over HTTP). Chosen by env (`DB_BACKEND`, `FHIR_BASE_URL`). Domain code never touches a backend directly. Both are held to the same behaviour by `tests/test_db_contract.py` and `tests/test_integration_fhir.py`.
 2. **All document operations are single-document and atomic** (`create` fails if present, `update` is read-modify-write). No multi-document transactions; uniqueness and idempotency come from deterministic document IDs.
 3. **Slot booking is one FHIR transaction bundle**: conditional `PUT` of the Slot (`If-Match`) plus `POST` of the Appointment. A version conflict is a 409 to the caller.
-4. **One principal model for humans and machines.** Roles: `patient`, `clinician`, `ops`, `system`. `AUTH_MODE=dev` accepts HS256 tokens signed with `AUTH_JWT_SECRET`. `AUTH_MODE=oidc` verifies RS256 tokens against the issuer's JWKS; Google-signed tokens from the configured invoker service account map to `system` (used by Pub/Sub push and Cloud Scheduler).
-5. **Events**: `events.publish(type, key, payload)`; handlers registered with `@events.on(type)`. Backend `inline` (in-process queue, used in tests and dev) or `pubsub` (publish, then Pub/Sub pushes to `POST /internal/events`). Handlers are idempotent by construction.
-6. **Time** comes from `clock.now()` so tests can run a multi-day episode in milliseconds.
-7. **Risk rules and recovery plans are data** (`plans` collection, with `version` and `approved_by`), not constants. Seeded plans are marked as not clinically approved.
-8. **Outreach goes to an `outbox` collection** through one `outreach.send()` that always appends emergency guidance. No real SMS or email provider is wired; that needs an account and consent rules.
-9. **The agent is tested with a scripted `BaseLlm`**, so chat, tools and guardrails are exercised without model credentials. Real-model evaluations are a separate, credential-gated suite.
-10. **Frontend sign-in is a dev user picker** backed by `POST /dev/login` (only exists when `AUTH_MODE=dev`). Production sign-in needs the owner to choose an identity provider first.
+4. **One principal model for humans and machines.** Roles: `patient`, `clinician`, `ops`, `system`. `AUTH_MODE=dev` accepts HS256 tokens. `AUTH_MODE=oidc` (the default) verifies RS256 tokens against the issuer's JWKS; Google-signed tokens from the configured invoker service account map to `system`.
+5. **Events**: `events.publish(type, key, **payload)`; handlers registered with `@events.on(type)`. Inline bus for tests and dev, Pub/Sub push to `POST /internal/events` in production. Every handler is idempotent: side effects write documents whose ID derives from the event key.
+6. **A decision and its side effect are separate steps.** `approvals.decide` records the decision and publishes `review.decided`; the effect is registered with `@approvals.on_decided(kind)`. The tick re-publishes decided reviews whose effect has not run.
+7. **Time** comes from `clock.now()`; tests freeze it. Slot times are generated on the clinic's wall clock (`SITE_TZ`) and stored as UTC; the portals display clinic time.
+8. **Risk rules and recovery plans are data** (`plans` collection, with `version` and `approved_by`). Seeded plans are marked as not clinically approved.
+9. **Outreach goes to an `outbox` collection** through `outreach.send()`, which always appends emergency guidance to patient-facing text. The portals read it as an inbox.
+10. **The agent is tested with scripted `BaseLlm` stand-ins**, including a deliberately hostile one, so the boundary is proven without model credentials. Real-model quality is a separate, credential-gated suite (`backend/evals/`).
+11. **Supply "agents" are deterministic handlers**, not model calls. A model adds nothing to a reorder rule; add one only where there is free text to write or read.
+12. **Frontend sign-in is a dev user picker** backed by `POST /dev/login`, which only exists when `AUTH_MODE=dev`.
 
-## Milestone checklists
+## Things learned the hard way
 
-Tick items as they land. Requirement IDs refer to the PRDs in [docs/prd/](docs/prd/).
+- HAPI FHIR reuses cached search results for about a minute, so a just-booked slot still appeared free. Searches now send `Cache-Control: no-cache`. Booking was never unsafe (it re-reads and uses `If-Match`).
+- Firestore aborts contended writes, and the Python client's transaction retry gives up with a plain `ValueError`. `FirestoreDB._retry` handles both, and updates are queued behind a process-local lock to stop same-process thrash.
+- Deleting a `uv` virtualenv frees almost no disk space; the cache holds the files. The owner's disk was full once already. Check `df -h` before pulling images.
+- The scheduler tick does several jobs at once, so tests that count "overdue reviews" must filter by review ID or they also count supply reviews.
+- A sync FastAPI dependency and the route body run in different threadpool contexts, so a contextvar set in one is not visible in the other. Actor identity is passed explicitly for that reason; the trace ID is set in async middleware, which does propagate.
 
-### M1 Real foundations
+## Environment facts (checked 2026-11-17)
 
-- [ ] `config.py`, `clock.py`, `db.py` (memory + Firestore), `fhir.py` (memory + FHIR HTTP)
-- [ ] OIDC token verification, `system` role, rate limiting (FP-1, FP-5, FP-6)
-- [ ] Audit log for reads and writes, JSON logs without PHI (FP-16, FP-18)
-- [ ] Care teams; clinicians limited to their patients (FP-3)
-- [ ] Reschedule, booking notice rule, waitlist (PA-7, PA-11, PA-9)
-- [ ] `/chat` endpoint on the ADK runner with a scripted-model test (PA-5)
-- [ ] Deterministic FHIR and synthetic data seeding
-- [ ] Patient portal: sign-in, appointments, booking, check-in, chat
-- [ ] Integration tests against HAPI FHIR and the Firestore emulator (CI job)
-- [ ] Terraform: Cloud Run services, workload identity for CI, secrets; deploy workflow
-
-### M2 Long-running recovery
-
-- [ ] `events.py` with inline and Pub/Sub backends, `/internal/events`, `/internal/tick`
-- [ ] Episodes: start, scheduled check-ins, reminders, missed-check-in escalation, completion (RE-1, RE-2, RE-7, RE-8, RE-9)
-- [ ] Plans and risk rules as versioned data (RE-4)
-- [ ] Escalations routed to the care team with deadlines and re-notification (RE-10, RE-11, FP-15)
-- [ ] Outreach outbox with emergency guidance on every message
-- [ ] Time-accelerated seven-day episode test and redelivery fault test
-- [ ] Clinician workspace: review queue, patients, episodes, start an episode
-- [ ] Terraform: push subscription, dead-letter, scheduler job
-
-### M3 Managed fleet
-
-- [ ] Capability and agent enable/disable without a deploy (FP-9), fleet API
-- [ ] Supply end to end: scheduled checks, one open case per item, supplier quote, separation of duties, second approver, exactly-once transmit (SR-5 to SR-11)
-- [ ] Model Armor screening on chat input and output (FP-11)
-- [ ] Per-patient memory (FP-12, PA-8)
-- [ ] Request tracing across agent and workflow steps (FP-17), alert policies (FP-19)
-- [ ] Ops command center: reviews, supply cases, fleet controls, audit view
-- [ ] Terraform: agent identity, gateway, registry (verify resource names against current provider docs first)
-
-### M4 Production readiness
-
-- [ ] Agent evaluation suite, 50+ scripted conversations including injection and clinical questions (FP-20)
-- [ ] Version stamping of model, prompt and rules on agent actions (FP-21)
-- [ ] 50-way concurrent booking test; idempotency fault tests
-- [ ] Runbooks, incident process, backup and restore procedure, threat model
-- [ ] Readiness checklist document tracking the seven gates
-
-### M5 Pilot
-
-- [ ] External FHIR endpoint support (SMART backend services auth) so a hospital's own FHIR server can be the system of record
-- [ ] Integration guide for a pilot site
-
-## Blocked on a human
-
-Nothing below can be completed by writing code. Record progress here when the owner acts.
-
-| Item | What is needed |
-| --- | --- |
-| Any deployment | A GCP project with billing, and the owner's go-ahead to create resources |
-| Real-model agent runs and evaluations | Vertex AI access in that project; confirm the current Gemini model ID |
-| Production sign-in | Choice of identity provider; how clinician-to-patient relationships are sourced |
-| Outreach channels | SMS/email/voice provider accounts and consent rules |
-| Agreements (BAAs) | Legal work with the hospital and vendors |
-| Penetration test | External tester |
-| Clinical sign-off on rules and messages | A named clinical owner |
-| Pilot | A partner hospital and access to its record and scheduling systems |
+- macOS, Python 3.13 via `uv`, Node 26, Docker running, Java 17 present.
+- `gcloud` is installed with application-default credentials, but **no project is configured**. Nothing has been deployed and no cloud resource exists.
+- No Gemini or Vertex API key in the environment.
+- Docker images already pulled: `hapiproject/hapi:latest`, `gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators`, `hashicorp/terraform:1.9`.
+- Terraform is not installed locally; validate with `docker run --rm -v "$PWD":/w -w /w hashicorp/terraform:1.9 validate` from `infra/terraform` after an `init -backend=false` (delete `.terraform/` afterwards).
 
 ## Log
 
 Newest first. One line per working session: what changed, what is next.
 
-- 2026-11-17: Created this file, `CLAUDE.md`, `Makefile`, branch `build/milestones`. Next: M1 backend foundations.
+- 2026-11-17 (session 2): Built the code for M1 to M5 on `build/milestones`: storage seams verified against HAPI and the Firestore emulator, OIDC, audit, tracing, episodes, supply, chat with scripted-model tests, three portals, Model Armor client, SMART auth, 55-case evaluation suite, Terraform for the full runtime, CI integration and image jobs, deploy workflow, and the readiness, security, runbook and integration docs. Next: the numbered list above, or deployment once the owner provides a project.
+- 2026-11-17 (session 1): M0 scaffold on `main`.

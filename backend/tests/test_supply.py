@@ -19,6 +19,8 @@ def test_draft_has_no_external_effect_until_a_human_approves(client):
     po = db.get("purchase_orders", case["po_id"])
     assert po["status"] == "draft" and po["quantity"] == 500 and supplier.orders == {}
     assert client.post(f"/reviews/{case['review_id']}/decision", json={"approve": True}, headers=KIM).status_code == 404
+    # a machine identity (scheduler, Pub/Sub, any agent) can never decide a review
+    assert client.post(f"/reviews/{case['review_id']}/decision", json={"approve": True}, headers=SYSTEM).status_code == 403
     assert supplier.orders == {}
 
 

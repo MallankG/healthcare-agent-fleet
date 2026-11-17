@@ -87,23 +87,26 @@ The practical consequence: **keep using synthetic data until the agreements, aud
 
 | EIR concept | Here | State |
 | --- | --- | --- |
-| Backend authorization as final boundary | [backend/app/auth.py](../backend/app/auth.py) | Working, dev-grade tokens |
-| Deterministic scheduling rules | [backend/app/scheduling.py](../backend/app/scheduling.py) | Working, in-memory |
-| Capability routing | [backend/app/capabilities.py](../backend/app/capabilities.py) | Working |
-| Recovery escalation, supply draft-then-approve | [backend/app/workflows.py](../backend/app/workflows.py) | Working, runs inline (not yet long-running) |
-| Human review queue | [backend/app/approvals.py](../backend/app/approvals.py) | Working |
-| Patient Access agent | [backend/app/agent.py](../backend/app/agent.py) | Defined, not yet run against a model |
-| Three portals | [frontend/app/portals.ts](../frontend/app/portals.ts) | Stubs |
-| GCP infrastructure | [infra/terraform/main.tf](../infra/terraform/main.tf) | Written, never applied |
-| Memory, gateway, Model Armor, managed runtime, voice | — | Not started |
+| Backend authorization as final boundary | [backend/app/auth.py](../backend/app/auth.py) | Tested; real sign-in needs an identity provider |
+| Deterministic scheduling on FHIR | [scheduling.py](../backend/app/scheduling.py), [fhir.py](../backend/app/fhir.py) | Tested against a HAPI FHIR server |
+| Capability routing and fleet controls | [capabilities.py](../backend/app/capabilities.py) | Tested |
+| Recovery episodes, event-driven | [recovery.py](../backend/app/recovery.py), [events.py](../backend/app/events.py) | Tested with simulated time; Pub/Sub path unverified |
+| Supply: draft, then human approval | [supply.py](../backend/app/supply.py), [approvals.py](../backend/app/approvals.py) | Tested against a synthetic supplier |
+| Patient Access agent | [agent.py](../backend/app/agent.py), [chat.py](../backend/app/chat.py) | Tested with scripted models; never run on a real one |
+| Memory Bank, managed sessions | [managed.py](../backend/app/managed.py) | Wiring only |
+| Model Armor | [model_armor.py](../backend/app/model_armor.py) | Client built; unverified against the live service |
+| Three portals | [frontend/app/](../frontend/app/) | Built |
+| GCP infrastructure, keyless deploys | [infra/terraform/](../infra/terraform/) | Validates; never applied |
+| Agent Gateway, Agent Identity, Agent Registry | — | Not built |
+| Voice | — | Not built |
 
-## 6. Suggested order to learn and build
+## 6. Suggested order to learn the code
 
-1. Run the backend tests and read them: [backend/tests/test_api.py](../backend/tests/test_api.py) shows every safety property in about 80 lines.
-2. Run the agent locally with `adk web` and watch it call the scheduling tools.
-3. Replace the in-memory store with the FHIR store and Firestore (milestone M1).
-4. Make recovery a real long-running workflow (M2).
-5. Only then add the managed agent platform pieces (M3), which are the most provider-specific and change fastest.
+1. Read the tests first. [test_access.py](../backend/tests/test_access.py), [test_recovery.py](../backend/tests/test_recovery.py), [test_supply.py](../backend/tests/test_supply.py) and [test_chat.py](../backend/tests/test_chat.py) state every safety property in plain assertions.
+2. Run the app locally (see the [README](../README.md)) and walk one flow in each portal.
+3. Read [scheduling.py](../backend/app/scheduling.py), then [agent.py](../backend/app/agent.py): the same functions serve the API and the agent, which is the whole idea.
+4. Read [recovery.py](../backend/app/recovery.py) for how a multi-day workflow stays correct when messages are delivered twice.
+5. Read [READINESS.md](READINESS.md) for what stands between this and a real deployment.
 
 ## Glossary
 

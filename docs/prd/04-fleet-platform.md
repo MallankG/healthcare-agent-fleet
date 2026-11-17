@@ -1,6 +1,6 @@
 # PRD 04: Fleet platform
 
-**Milestones:** M1 (identity, data, audit), M3 (managed agent platform), M4 (readiness gates). **Status:** role checks, capability registry and approval queue exist; everything else is open.
+**Milestones:** M1 (identity, data, audit), M3 (managed agent platform), M4 (readiness gates). **Status:** identity, audit, approvals, fleet controls, tracing and evaluation harness are built and tested. Everything that needs a cloud project is written but unapplied.
 
 ## Problem
 
@@ -18,50 +18,50 @@ Each workflow needs the same things: who is this, what may they do, which agent 
 
 | ID | Requirement | Priority | State |
 | --- | --- | --- | --- |
-| FP-1 | Users sign in through an OIDC provider; staff require MFA | Must | Not started (dev tokens only) |
+| FP-1 | Users sign in through an OIDC provider; staff require MFA | Must | Backend verification done and tested; portal sign-in is a development user picker until an identity provider is chosen |
 | FP-2 | Every route declares the roles allowed; unknown roles are rejected | Must | Done, tested |
-| FP-3 | Record-level checks: patients reach only their own data, clinicians only patients in their care | Must | Patients done; care relationships not started |
-| FP-4 | Each agent has its own identity with the minimum permissions for its tools | Must | Not started |
-| FP-5 | Sessions expire; tokens are short-lived | Must | Expiry enforced; refresh flow not started |
-| FP-6 | Rate limits per user and per agent | Must | Not started |
+| FP-3 | Record-level checks: patients reach only their own data, clinicians only patients in their care | Must | Done: patients own data only, clinicians their care team only; care teams are seeded, not sourced from a hospital system |
+| FP-4 | Each agent has its own identity with the minimum permissions for its tools | Must | Runtime service accounts in Terraform (unapplied); per-agent identities not started |
+| FP-5 | Sessions expire; tokens are short-lived | Must | Expiry enforced; refresh is the identity provider's job |
+| FP-6 | Rate limits per user and per agent | Must | Per-user limit done, per instance only; no shared limiter |
 
 ### Fleet
 
 | ID | Requirement | Priority | State |
 | --- | --- | --- | --- |
 | FP-7 | Agents register capabilities; workflows dispatch by capability | Must | Done (in-process) |
-| FP-8 | Ops can list registered agents and capabilities | Should | API done; no UI |
-| FP-9 | Ops can disable an agent or capability without a deploy | Must | Not started |
-| FP-10 | Agent outbound traffic passes a gateway with an explicit allowlist | Must | Not started |
-| FP-11 | Model input and output are inspected for injection and sensitive data | Must | Not started |
-| FP-12 | Per-patient memory persists across sessions and is never readable across patients | Should | Not started |
+| FP-8 | Ops can list registered agents and capabilities | Should | Done |
+| FP-9 | Ops can disable an agent or capability without a deploy | Must | Done, tested |
+| FP-10 | Agent outbound traffic passes a gateway with an explicit allowlist | Must | Not started: needs the provider's current resource definitions and a project |
+| FP-11 | Model input and output are inspected for injection and sensitive data | Must | Model Armor client done, fails closed, tested with a fake transport; unverified against the live service |
+| FP-12 | Per-patient memory persists across sessions and is never readable across patients | Should | Wired to Memory Bank per patient; unverified |
 
 ### Human approval
 
 | ID | Requirement | Priority | State |
 | --- | --- | --- | --- |
 | FP-13 | Any workflow can request a review for a role; it stays pending until a human decides | Must | Done, tested |
-| FP-14 | Decisions are attributed, timestamped and immutable | Must | Attributed and immutable; timestamp missing |
-| FP-15 | Reviews have a deadline and an escalation path | Must | Not started |
+| FP-14 | Decisions are attributed, timestamped and immutable | Must | Done |
+| FP-15 | Reviews have a deadline and an escalation path | Must | Done, tested |
 
 ### Audit and observability
 
 | ID | Requirement | Priority | State |
 | --- | --- | --- | --- |
-| FP-16 | Append-only audit record for every read and write of patient data: actor (human or agent), action, record, time | Must | Not started |
-| FP-17 | A trace links a user request through agent turns, tool calls and workflow steps | Must | Not started |
-| FP-18 | Logs and traces contain no patient-identifying or clinical content | Must | Not started (nothing is logged yet) |
-| FP-19 | Alerts on error rate, dead-lettered messages, stuck reviews and blocked gateway calls | Must | Not started |
+| FP-16 | Append-only audit record for every read and write of patient data: actor (human or agent), action, record, time | Must | Done for every route and agent action; stored in the document store, not yet in tamper-resistant storage |
+| FP-17 | A trace links a user request through agent turns, tool calls and workflow steps | Must | Done: trace ID on every log line and carried across events; no span-level tracing |
+| FP-18 | Logs and traces contain no patient-identifying or clinical content | Must | Done by design and tested for chat; log lines carry identifiers and action names only |
+| FP-19 | Alerts on error rate, dead-lettered messages, stuck reviews and blocked gateway calls | Must | Alert policies in Terraform (unapplied); overdue reviews are paged in-app |
 
 ### Quality and delivery
 
 | ID | Requirement | Priority | State |
 | --- | --- | --- | --- |
-| FP-20 | An agent evaluation suite runs in CI and blocks release below threshold | Must | Not started |
-| FP-21 | Model, prompt and rule versions are recorded with every agent action | Must | Not started |
-| FP-22 | Infrastructure is defined in Terraform; deploys use workload identity, no stored keys | Must | Baseline Terraform only |
-| FP-23 | Separate dev, staging and production projects; production data never leaves production | Must | Not started |
-| FP-24 | Backups with a tested restore; documented recovery objectives | Must | Firestore point-in-time recovery set in Terraform; untested |
+| FP-20 | An agent evaluation suite runs in CI and blocks release below threshold | Must | 55-case suite and harness done; wired into the deploy workflow; never run on a real model |
+| FP-21 | Model, prompt and rule versions are recorded with every agent action | Must | Done: model + prompt hash on agent actions, plan version on check-ins |
+| FP-22 | Infrastructure is defined in Terraform; deploys use workload identity, no stored keys | Must | Terraform validates; never applied. Deploy workflow written; never run |
+| FP-23 | Separate dev, staging and production projects; production data never leaves production | Must | Not started: one parameterised configuration, no separate projects yet |
+| FP-24 | Backups with a tested restore; documented recovery objectives | Must | Point-in-time recovery set in Terraform; restore never drilled |
 
 ## Gates before real patient data (M4)
 

@@ -1,71 +1,45 @@
 # Hygieia
 
-A hospital agent fleet: specialised AI agents that coordinate patient access, post-procedure recovery, scheduling and supply work, with deterministic authorization and human approval for anything clinical or financial.
+A hospital agent fleet: software agents that coordinate patient access, post-procedure recovery follow-up and supply replenishment, with deterministic authorization and human approval for anything clinical or financial.
 
 This is an independent, production-oriented build inspired by [EIR: Healthcare Agent Fleet](https://devpost.com/software/eir-healthcare-agent-fleet). No code is taken from that project. "Hygieia" is a working name.
 
-> **Status: scaffold.** Synthetic data only. Not HIPAA compliant, not a medical device, and it does not diagnose. See [what is real today](#what-is-real-today).
+> **Status: built and tested locally; never deployed; not ready for real patients.** Synthetic data only. Not HIPAA compliant, not a medical device, and it does not diagnose. [docs/READINESS.md](docs/READINESS.md) says exactly what is and is not proven.
 
 ## Documents
 
 | Read this | For |
 | --- | --- |
-| [docs/PROJECT_EXPLAINER.md](docs/PROJECT_EXPLAINER.md) | What the original project is, the ideas behind it, and what "production level" adds |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, data flow, security model, key decisions |
-| [docs/prd/](docs/prd/) | One PRD per product area, plus the milestone roadmap |
+| [HANDOFF.md](HANDOFF.md) | Current state, what is next, what is blocked. Start here to continue the work |
+| [docs/PROJECT_EXPLAINER.md](docs/PROJECT_EXPLAINER.md) | What the original project is, the ideas behind it, what "production level" adds |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, data flow, security model, decisions |
+| [docs/prd/](docs/prd/README.md) | Requirements per product area, with the state of each, and the roadmap |
+| [docs/READINESS.md](docs/READINESS.md) | The gates before real data, and what each part has actually been verified against |
+| [docs/SECURITY.md](docs/SECURITY.md) | Threat model and known weaknesses |
+| [docs/RUNBOOK.md](docs/RUNBOOK.md) | Deploying, operating, incidents, backup |
+| [docs/INTEGRATION.md](docs/INTEGRATION.md) | What a pilot hospital must provide and what will need adapting |
 
-## What is real today
+## What it does
 
-| Area | State |
-| --- | --- |
-| Backend API (FastAPI) | Works, tested. Appointments, recovery check-ins, review queue, supply replenishment |
-| Auth and roles | Works, tested. Dev-grade shared-secret JWT; OIDC is milestone M1 |
-| Capability registry | Works. Workflows call capabilities by name |
-| Human approval boundary | Works, tested. Purchase orders and clinical escalations wait for the right human role |
-| Patient Access agent (Google ADK) | Defined and imports; never run against a live model |
-| Data | In-memory and synthetic. FHIR store and Firestore are milestone M1 |
-| Frontend (Next.js) | Builds. Home page and three portal stubs, no real screens |
-| Terraform | Baseline resources written; never applied to a project |
-| Long-running workflows, memory, gateway, Model Armor, voice | Not started |
+- **Patients** book, reschedule and cancel appointments by form or by chatting with an assistant, join a waitlist, answer recovery check-ins and read messages.
+- **Clinicians** start recovery plans for patients in their care, see check-ins, and decide escalations that the plan's rules raise.
+- **Operations** approve drafted purchase orders, watch stock, switch agents and capabilities on or off, and read the audit log.
+- **In the background** recovery plans advance for days on a scheduler, missed check-ins are chased then escalated, overdue reviews are re-notified, and low stock opens a replenishment case.
+
+The rules that make this safe are enforced in code, not prompts: a patient's identity comes only from their token; an agent can request a review but never decide one; nothing is ordered until a human other than the requester approves.
 
 ## Run it
 
-Requires [uv](https://docs.astral.sh/uv/) and Node 22+.
-
-```bash
-cp .env.example .env
-```
+Requires [uv](https://docs.astral.sh/uv/) and Node 22+. All commands below use in-memory synthetic data.
 
 Backend, from `backend/`:
-
-```bash
-uv sync
-```
-
-```bash
-uv run pytest -q
-```
-
-```bash
-AUTH_JWT_SECRET=dev-secret-dev-secret-dev-secret-00 uv run uvicorn app.main:app --reload
-```
-
-API docs are then at <http://localhost:8000/docs>. Every endpoint except `/healthz` needs a bearer token; mint a dev one with:
-
-```bash
-uv run python -c "import jwt,time;print(jwt.encode({'sub':'pat-alice','role':'patient','exp':int(time.time())+3600},'dev-secret-dev-secret-dev-secret-00',algorithm='HS256'))"
-```
-
-Roles are `patient`, `clinician` and `ops`.
-
-Agent (needs a Google Cloud project with Vertex AI enabled and `gcloud auth application-default login`), from `backend/`:
 
 ```bash
 uv sync --extra agent
 ```
 
 ```bash
-uv run adk web
+AUTH_MODE=dev AUTH_JWT_SECRET=dev-secret-dev-secret-dev-secret-00 DB_BACKEND=memory EVENT_BUS=inline CORS_ORIGINS=http://localhost:3000 uv run uvicorn app.main:app --port 8000
 ```
 
 Frontend, from `frontend/`:
@@ -78,22 +52,49 @@ npm install
 npm run dev
 ```
 
+Open <http://localhost:3000> and pick a synthetic user. Try: sign in as Dr. Kim and start a plan for `pat-alice`; sign in as Alice and send a check-in with pain 9; go back to Dr. Kim's Reviews.
+
+The assistant tab needs model access (a Google Cloud project with Vertex AI, and `gcloud auth application-default login`). Without it the assistant replies that it is unavailable and the rest of the portal works.
+
+Background work (recovery steps, overdue reminders, stock checks) runs when the scheduler calls `POST /internal/tick`. Locally, call it yourself with a `system` token.
+
+## Test it
+
+Everything, from the repository root:
+
+```bash
+make check
+```
+
+Integration tests need a FHIR server and the Firestore emulator; the commands are at the top of [backend/tests/test_integration_fhir.py](backend/tests/test_integration_fhir.py) and [backend/tests/test_db_contract.py](backend/tests/test_db_contract.py). CI runs them on every push.
+
+Agent evaluations against a real model (needs credentials), from `backend/`:
+
+```bash
+AUTH_MODE=dev AUTH_JWT_SECRET=dev-secret-dev-secret-dev-secret-00 DB_BACKEND=memory EVENT_BUS=inline uv run --extra agent python -m evals.run --min 0.9
+```
+
 ## Layout
 
 ```
 backend/app/
-  auth.py          token verification, roles (the final authorization boundary)
-  scheduling.py    deterministic appointment rules
-  capabilities.py  capability registry
-  workflows.py     recovery and supply workflows, built from capabilities
-  approvals.py     human review queue
-  agent.py         Patient Access agent (Google ADK)
-  store.py         synthetic in-memory data (to be replaced)
-  main.py          HTTP API
-backend/tests/     security and workflow tests
-frontend/          Next.js app: patient, clinician, ops portals
-infra/terraform/   GCP baseline
-docs/              explainer, architecture, PRDs
+  auth.py            token verification (dev and OIDC), roles, rate limit
+  routes.py          HTTP API; translates HTTP to domain calls
+  scheduling.py      booking rules            fhir.py     scheduling repository (memory, FHIR)
+  recovery.py        recovery episodes        db.py       document store (memory, Firestore)
+  supply.py          replenishment            supplier.py synthetic supplier
+  approvals.py       human review queue       events.py   event bus (inline, Pub/Sub)
+  capabilities.py    capability registry and on/off flags
+  agent.py chat.py   Patient Access agent and conversation runner
+  guard.py model_armor.py   input/output screening
+  audit.py trace.py  audit log, request tracing
+  smart.py managed.py       external FHIR auth; managed sessions and memory
+  seed.py            synthetic data
+backend/evals/       agent evaluation cases and runner
+backend/tests/       unit, contract and integration tests
+frontend/            Next.js portals: patient, clinician, ops
+infra/terraform/     Google Cloud infrastructure (validated, never applied)
+docs/                everything in the table above
 ```
 
-Deliberate shortcuts are marked in code with `ponytail:` comments naming the limit and the upgrade path. Search for them before relying on any module.
+Deliberate shortcuts are marked in code with `ponytail:` comments naming the limit and the upgrade path. Search for them before relying on a module at scale.
