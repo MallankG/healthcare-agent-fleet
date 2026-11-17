@@ -24,6 +24,7 @@ FHIR_AUTH = _get("FHIR_AUTH", "google")  # google | none | smart
 EVENT_BUS = _get("EVENT_BUS", "pubsub")  # pubsub | inline
 PUBSUB_TOPIC = _get("PUBSUB_TOPIC")  # projects/<p>/topics/workflow-events
 
+SITE_TZ = _get("SITE_TZ", "America/New_York")  # the clinic's timezone; slot times are local to it
 RATE_LIMIT_PER_MIN = int(_get("RATE_LIMIT_PER_MIN", "120"))
 CORS_ORIGINS = [o for o in _get("CORS_ORIGINS").split(",") if o]
 AGENT_MODEL = _get("AGENT_MODEL", "gemini-3.5-flash")

@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import config, seed
+from . import config, seed, trace
 from .errors import Conflict, NotFound, RuleViolation
 from .routes import router
 
@@ -18,7 +18,7 @@ class _JsonFormatter(logging.Formatter):
             payload = payload if isinstance(payload, dict) else {"message": msg}
         except ValueError:
             payload = {"message": msg}
-        return json.dumps({"severity": record.levelname, "logger": record.name, **payload})
+        return json.dumps({"severity": record.levelname, "logger": record.name, **trace.log_fields(), **payload})
 
 
 _handler = logging.StreamHandler()
@@ -32,6 +32,14 @@ if config.CORS_ORIGINS:
     app.add_middleware(
         CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_methods=["*"], allow_headers=["Authorization", "Content-Type"]
     )
+
+
+
+@app.middleware("http")
+async def _trace_request(request: Request, call_next):
+    trace.start(request.headers.get("x-cloud-trace-context"))
+    return await call_next(request)
+
 
 for exc, status in ((NotFound, 404), (Conflict, 409), (RuleViolation, 422)):
 

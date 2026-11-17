@@ -1,0 +1,37 @@
+# Manual deploy to Google Cloud. Needs the Terraform in infra/terraform applied
+# first, and these repository variables set from its outputs:
+#   GCP_PROJECT, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOYER_SA, BACKEND_URL
+# UNVERIFIED: this workflow has never run.
+name: Deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency: deploy
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      REGISTRY: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/hygieia
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: gcloud auth configure-docker "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet
+      - name: Build and push
+        run: |
+          docker build -t "$REGISTRY/backend:$GITHUB_SHA" backend
+          docker build -t "$REGISTRY/frontend:$GITHUB_SHA" --build-arg NEXT_PUBLIC_API_URL="${{ vars.BACKEND_URL }}" frontend
+          docker push "$REGISTRY/backend:$GITHUB_SHA"
+          docker push "$REGISTRY/frontend:$GITHUB_SHA"
+      - name: Deploy
+        run: |
+          gcloud run deploy hygieia-backend --image "$REGISTRY/backend:$GITHUB_SHA" --region "${{ vars.GCP_REGION }}" --quiet
+          gcloud run deploy hygieia-frontend --image "$REGISTRY/frontend:$GITHUB_SHA" --region "${{ vars.GCP_REGION }}" --quiet
+      - name: Smoke test
+        run: curl -sf "${{ vars.BACKEND_URL }}/healthz"

@@ -10,7 +10,7 @@ import logging
 from collections import deque
 from collections.abc import Callable
 
-from . import config
+from . import config, trace
 
 log = logging.getLogger("events")
 _handlers: dict[str, Callable[..., None]] = {}
@@ -30,12 +30,14 @@ def on(event_type: str):
 
 
 def handle(event: dict) -> None:
+    if event.get("trace"):
+        trace.start(event["trace"])  # continue the trace of the request that caused this
     _handlers[event["type"]](key=event["key"], **event["payload"])
 
 
 def publish(event_type: str, key: str, **payload) -> None:
     global _draining, _publisher
-    event = {"type": event_type, "key": key, "payload": payload}
+    event = {"type": event_type, "key": key, "payload": payload, "trace": trace.current()}
     if config.EVENT_BUS == "pubsub":
         if _publisher is None:
             from google.cloud import pubsub_v1

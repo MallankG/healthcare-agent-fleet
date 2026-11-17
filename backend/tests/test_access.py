@@ -72,7 +72,7 @@ def test_reschedule_moves_the_booking_atomically(client):
 
 
 def test_minimum_notice_is_enforced_by_the_backend(client):
-    clock.freeze(T0 + timedelta(days=1, hours=1))  # 09:00, slot is at 10:00
+    clock.freeze(T0 + timedelta(days=1, hours=6))  # 14:00Z; the slot is 10:00 New York = 15:00Z
     assert SLOT not in [s["id"] for s in client.get("/slots", headers=ALICE).json()]
     assert client.post("/appointments", json={"slot_id": SLOT}, headers=ALICE).status_code == 422
 
@@ -103,3 +103,19 @@ def test_rate_limit(client, monkeypatch):
     monkeypatch.setattr(config, "RATE_LIMIT_PER_MIN", 3)
     who = auth("pat-burst", "patient")
     assert [client.get("/me", headers=who).status_code for _ in range(5)] == [200, 200, 200, 429, 429]
+
+
+def test_log_lines_carry_the_request_trace_and_events_continue_it(client, caplog):
+    import json
+    import logging
+
+    from app import events, trace
+    from app.main import _JsonFormatter
+
+    seen = []
+    events.on("test.trace")(lambda key: seen.append(trace.current()))
+    trace.start("abc123/456;o=1")
+    events.publish("test.trace", key="k")
+    assert seen == ["abc123"]
+    line = json.loads(_JsonFormatter().format(logging.LogRecord("audit", logging.INFO, "", 0, '{"audit": {"a": 1}}', None, None)))
+    assert line["logging.googleapis.com/trace"].endswith("abc123") and line["audit"] == {"a": 1}

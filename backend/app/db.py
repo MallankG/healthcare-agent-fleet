@@ -1,7 +1,9 @@
 """Document store. Every operation touches one document and is atomic, so
 uniqueness and idempotency come from deterministic IDs + `create`."""
 import copy
+import random
 import threading
+import time
 from collections import defaultdict
 from collections.abc import Callable
 
@@ -61,6 +63,29 @@ class FirestoreDB:
 
         self._fs = firestore
         self._client = firestore.Client()
+        # Transactions on one hot document thrash when many threads in this
+        # process contend (each waits on the others' locks until they time
+        # out). Queue them locally; Firestore still arbitrates between instances.
+        # ponytail: one lock for all documents. Use a lock per document if
+        # update throughput on a single instance ever matters.
+        self._local = threading.Lock()
+
+    @staticmethod
+    def _retry(op: Callable[[], dict]) -> dict:
+        """Firestore aborts writes that contend for the same document. Nothing
+        was committed, so retrying is safe; back off so the contenders spread out."""
+        from google.api_core.exceptions import Aborted
+
+        for attempt in range(8):
+            try:
+                return op()
+            except (Aborted, ValueError) as e:
+                # The client's own transaction retry gives up with a ValueError.
+                gave_up = isinstance(e, ValueError) and "Failed to commit transaction" in str(e)
+                if attempt == 7 or not (isinstance(e, Aborted) or gave_up):
+                    raise
+                time.sleep(random.uniform(0, 0.05 * 2**attempt))
+        raise AssertionError("unreachable")
 
     def _ref(self, coll: str, id: str):
         return self._client.collection(coll).document(id)
@@ -74,7 +99,7 @@ class FirestoreDB:
 
         doc = {**doc, "id": id}
         try:
-            self._ref(coll, id).create(doc)
+            self._retry(lambda: self._ref(coll, id).create(doc))
         except AlreadyExists:
             raise Conflict(f"{coll}/{id} exists")
         return doc
@@ -96,7 +121,8 @@ class FirestoreDB:
             txn.set(ref, new)
             return new
 
-        return run(self._client.transaction())
+        with self._local:
+            return self._retry(lambda: run(self._client.transaction()))
 
     def query(self, coll: str, where: dict | None = None, contains: tuple[str, str] | None = None) -> list[dict]:
         from google.cloud.firestore_v1.base_query import FieldFilter

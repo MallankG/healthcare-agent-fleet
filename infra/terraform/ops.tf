@@ -1,0 +1,161 @@
+# Delivery identity, guardrails and alerting. Not yet applied anywhere.
+
+variable "github_repository" {
+  type        = string
+  description = "owner/name of the GitHub repository allowed to deploy"
+}
+variable "alert_email" { type = string }
+
+# --- CI deploys with workload identity federation: no stored keys ----------
+
+resource "google_iam_workload_identity_pool" "github" {
+  workload_identity_pool_id = "github"
+  depends_on                = [google_project_service.apis]
+}
+
+resource "google_iam_workload_identity_pool_provider" "github" {
+  workload_identity_pool_id          = google_iam_workload_identity_pool.github.workload_identity_pool_id
+  workload_identity_pool_provider_id = "github-actions"
+  attribute_mapping = {
+    "google.subject"       = "assertion.sub"
+    "attribute.repository" = "assertion.repository"
+    "attribute.ref"        = "assertion.ref"
+  }
+  # Only this repository's main branch can deploy.
+  attribute_condition = "assertion.repository == \"${var.github_repository}\" && assertion.ref == \"refs/heads/main\""
+  oidc {
+    issuer_uri = "https://token.actions.githubusercontent.com"
+  }
+}
+
+resource "google_service_account" "deployer" {
+  account_id   = "hygieia-deployer"
+  display_name = "Hygieia CI deployer"
+}
+
+resource "google_service_account_iam_member" "github_impersonates_deployer" {
+  service_account_id = google_service_account.deployer.name
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository/${var.github_repository}"
+}
+
+resource "google_project_iam_member" "deployer" {
+  for_each = toset(["roles/run.developer", "roles/artifactregistry.writer"])
+  project  = var.project_id
+  role     = each.value
+  member   = "serviceAccount:${google_service_account.deployer.email}"
+}
+
+# The deployer may run services as the runtime identities, and nothing else.
+resource "google_service_account_iam_member" "deployer_acts_as" {
+  for_each = {
+    backend  = google_service_account.backend.name
+    frontend = google_service_account.frontend.name
+  }
+  service_account_id = each.value
+  role               = "roles/iam.serviceAccountUser"
+  member             = "serviceAccount:${google_service_account.deployer.email}"
+}
+
+# --- Model Armor: screening template used by the chat endpoint -------------
+
+resource "google_model_armor_template" "chat" {
+  location    = var.region
+  template_id = "hygieia-chat"
+
+  filter_config {
+    pi_and_jailbreak_filter_settings {
+      filter_enforcement = "ENABLED"
+      confidence_level   = "MEDIUM_AND_ABOVE"
+    }
+    malicious_uri_filter_settings {
+      filter_enforcement = "ENABLED"
+    }
+    rai_settings {
+      rai_filters {
+        filter_type      = "DANGEROUS"
+        confidence_level = "MEDIUM_AND_ABOVE"
+      }
+      rai_filters {
+        filter_type      = "HARASSMENT"
+        confidence_level = "MEDIUM_AND_ABOVE"
+      }
+    }
+  }
+  depends_on = [google_project_service.apis]
+}
+
+resource "google_project_iam_member" "backend_model_armor" {
+  project = var.project_id
+  role    = "roles/modelarmor.user"
+  member  = "serviceAccount:${google_service_account.backend.email}"
+}
+
+# --- alerting ---------------------------------------------------------------
+
+resource "google_monitoring_notification_channel" "email" {
+  display_name = "Hygieia on-call"
+  type         = "email"
+  labels       = { email_address = var.alert_email }
+}
+
+resource "google_monitoring_alert_policy" "dead_letters" {
+  display_name = "Hygieia: workflow events dead-lettered"
+  combiner     = "OR"
+  conditions {
+    display_name = "Messages waiting in the dead-letter hold"
+    condition_threshold {
+      filter          = "resource.type = \"pubsub_subscription\" AND resource.labels.subscription_id = \"${google_pubsub_subscription.dead_letter_hold.name}\" AND metric.type = \"pubsub.googleapis.com/subscription/num_undelivered_messages\""
+      comparison      = "COMPARISON_GT"
+      threshold_value = 0
+      duration        = "60s"
+      aggregations {
+        alignment_period   = "60s"
+        per_series_aligner = "ALIGN_MAX"
+      }
+    }
+  }
+  notification_channels = [google_monitoring_notification_channel.email.id]
+}
+
+resource "google_monitoring_alert_policy" "backend_errors" {
+  display_name = "Hygieia: backend 5xx responses"
+  combiner     = "OR"
+  conditions {
+    display_name = "More than 5 server errors in 5 minutes"
+    condition_threshold {
+      filter          = "resource.type = \"cloud_run_revision\" AND resource.labels.service_name = \"${google_cloud_run_v2_service.backend.name}\" AND metric.type = \"run.googleapis.com/request_count\" AND metric.labels.response_code_class = \"5xx\""
+      comparison      = "COMPARISON_GT"
+      threshold_value = 5
+      duration        = "0s"
+      aggregations {
+        alignment_period     = "300s"
+        per_series_aligner   = "ALIGN_SUM"
+        cross_series_reducer = "REDUCE_SUM"
+      }
+    }
+  }
+  notification_channels = [google_monitoring_notification_channel.email.id]
+}
+
+# Reviews stuck past their deadline are paged from inside the app (see
+# recovery.remind_overdue_reviews); this catches the scheduler itself failing.
+resource "google_monitoring_alert_policy" "tick_failing" {
+  display_name = "Hygieia: scheduler tick failing"
+  combiner     = "OR"
+  conditions {
+    display_name = "Tick job attempts are erroring"
+    condition_matched_log {
+      filter = "resource.type = \"cloud_scheduler_job\" AND resource.labels.job_id = \"${google_cloud_scheduler_job.tick.name}\" AND severity >= ERROR"
+    }
+  }
+  alert_strategy {
+    notification_rate_limit {
+      period = "1800s"
+    }
+  }
+  notification_channels = [google_monitoring_notification_channel.email.id]
+}
+
+output "workload_identity_provider" { value = google_iam_workload_identity_pool_provider.github.name }
+output "deployer_service_account" { value = google_service_account.deployer.email }

@@ -29,6 +29,11 @@ resource "google_project_service" "apis" {
     "aiplatform.googleapis.com",
     "modelarmor.googleapis.com",
     "secretmanager.googleapis.com",
+    "iam.googleapis.com",
+    "iamcredentials.googleapis.com",
+    "sts.googleapis.com",
+    "monitoring.googleapis.com",
+    "logging.googleapis.com",
   ])
   service            = each.value
   disable_on_destroy = false
@@ -86,6 +91,7 @@ resource "google_project_iam_member" "backend" {
     "roles/pubsub.publisher",
     "roles/healthcare.fhirResourceEditor",
     "roles/aiplatform.user",
+    "roles/logging.logWriter",
   ])
   project = var.project_id
   role    = each.value

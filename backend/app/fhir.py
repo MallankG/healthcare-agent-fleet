@@ -228,7 +228,11 @@ class FhirScheduling:
         if service:
             params["service-type"] = f"{SERVICE_SYSTEM}|{service}"
         slots, scheds = [], {}
-        r = self._http.get("Slot", params=params)
+        # Some servers (HAPI) reuse cached search results for a minute, which
+        # would list a slot that was just booked. Booking is still safe (it
+        # re-reads the slot and uses If-Match); this only keeps the list fresh.
+        fresh = {"Cache-Control": "no-cache"}
+        r = self._http.get("Slot", params=params, headers=fresh)
         # ponytail: follows at most 5 pages (500 slots). Narrow by date range
         # in the query before a site has more open slots than that.
         for _ in range(5):
@@ -243,7 +247,7 @@ class FhirScheduling:
             nxt = next((l["url"] for l in bundle.get("link", []) if l["relation"] == "next"), None)
             if not nxt:
                 break
-            r = self._http.get(nxt)
+            r = self._http.get(nxt, headers=fresh)
         out = [self._slot(s, scheds.get(_ref_id(s["schedule"]["reference"]), {})) for s in slots]
         return [s for s in out if not location or s["location"] == location]
 
@@ -258,7 +262,9 @@ class FhirScheduling:
         return self._appt(res) if res else None
 
     def list_appointments(self, patient_id: str) -> list[dict]:
-        r = self._http.get("Appointment", params={"patient": f"Patient/{patient_id}", "_count": "100"})
+        r = self._http.get(
+            "Appointment", params={"patient": f"Patient/{patient_id}", "_count": "100"}, headers={"Cache-Control": "no-cache"}
+        )
         r.raise_for_status()
         appts = [self._appt(e["resource"]) for e in r.json().get("entry", [])]
         return sorted(appts, key=lambda a: a["start"])

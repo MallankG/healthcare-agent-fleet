@@ -6,7 +6,9 @@
 import sys
 from datetime import datetime, timedelta, timezone
 
-from . import clock
+from zoneinfo import ZoneInfo
+
+from . import clock, config
 from .db import db
 from .fhir import SERVICE_SYSTEM, repo
 
@@ -58,7 +60,8 @@ STOCK = {
 
 def slots(start: datetime, days: int = 7) -> list[dict]:
     """6 practitioners x 7 days x 2 times = 84 slots, with stable IDs."""
-    day0 = start.replace(hour=0, minute=0, second=0, microsecond=0)
+    # 10:00 and 14:00 on the clinic's wall clock, stored as UTC.
+    day0 = start.astimezone(ZoneInfo(config.SITE_TZ)).replace(hour=0, minute=0, second=0, microsecond=0)
     out = []
     for d in range(1, days + 1):
         for prac, (name, service, loc) in PRACTITIONERS.items():
@@ -70,8 +73,8 @@ def slots(start: datetime, days: int = 7) -> list[dict]:
                         "service": service,
                         "location": LOCATIONS[loc],
                         "practitioner": name,
-                        "start": begin.isoformat(),
-                        "end": (begin + timedelta(minutes=30)).isoformat(),
+                        "start": begin.astimezone(timezone.utc).isoformat(),
+                        "end": (begin + timedelta(minutes=30)).astimezone(timezone.utc).isoformat(),
                         "status": "free",
                         "schedule": f"sched-{prac}",
                     }

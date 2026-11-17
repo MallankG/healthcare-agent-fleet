@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, "build/**"]
   pull_request:
 permissions:
   contents: read
@@ -14,8 +14,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen
+      - run: uv sync --frozen --extra agent
       - run: uv run pytest -q
+
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      hapi:
+        image: hapiproject/hapi:latest
+        ports: ["8080:8080"]
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --extra agent --extra gcp
+      - name: Start the Firestore emulator
+        run: >
+          docker run -d -p 8085:8085 gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+          gcloud beta emulators firestore start --host-port=0.0.0.0:8085
+      - name: Wait for FHIR server and emulator
+        run: |
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8080/fhir/metadata && break; sleep 5; done
+          for i in $(seq 1 30); do curl -s -o /dev/null http://localhost:8085 && break; sleep 2; done
+      - run: uv run pytest -q -m integration
+        env:
+          FHIR_IT_URL: http://localhost:8080/fhir
+          FIRESTORE_EMULATOR_HOST: localhost:8085
+          GOOGLE_CLOUD_PROJECT: demo-hygieia
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -28,6 +56,14 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run build
+
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t backend backend
+      - run: docker build -t frontend --build-arg NEXT_PUBLIC_API_URL=https://api.invalid frontend
+
   terraform:
     runs-on: ubuntu-latest
     defaults:
@@ -36,5 +72,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check
       - run: terraform init -backend=false
       - run: terraform validate
