@@ -204,14 +204,18 @@ def audit_log(limit: int = 100, p: Principal = Depends(ops)):
 
 
 # -- internal (Cloud Scheduler, Pub/Sub push) -------------------------------
-@router.post("/internal/tick")
-def tick(_: Principal = Depends(system)):
+def run_tick() -> dict:
     return {
         "episodes_due": recovery.tick(),
         "decisions_reapplied": approvals.reconcile(),
         "reviews_overdue": recovery.remind_overdue_reviews(),
         "supply_cases": supply.scheduled_check(),
     }
+
+
+@router.post("/internal/tick")
+def tick(_: Principal = Depends(system)):
+    return run_tick()
 
 
 @router.post("/internal/events", status_code=204)

@@ -32,9 +32,11 @@ EVENT_BUS = _get("EVENT_BUS", "pubsub")  # pubsub | inline
 PUBSUB_TOPIC = _get("PUBSUB_TOPIC")  # projects/<p>/topics/workflow-events
 
 SITE_TZ = _get("SITE_TZ", "America/New_York")  # the clinic's timezone; slot times are local to it
+# Local stacks have no Cloud Scheduler: run the background tick in-process every N seconds.
+DEV_TICK_SECONDS = int(_get("DEV_TICK_SECONDS", "0"))
 RATE_LIMIT_PER_MIN = int(_get("RATE_LIMIT_PER_MIN", "120"))
 CORS_ORIGINS = [o for o in _get("CORS_ORIGINS").split(",") if o]
-AGENT_MODEL = _get("AGENT_MODEL", "gemini-3.5-flash")
+AGENT_MODEL = _get("AGENT_MODEL", "gemini-3.8-flash")
 GCP_PROJECT = _get("GOOGLE_CLOUD_PROJECT")
 GCP_LOCATION = _get("GOOGLE_CLOUD_LOCATION", "us-central1")
 AGENT_ENGINE_ID = _get("AGENT_ENGINE_ID")  # set => managed sessions + Memory Bank
@@ -50,3 +52,5 @@ if FHIR_BASE_URL and FHIR_AUTH not in ("google", "none", "smart"):
     raise RuntimeError(f"unknown FHIR_AUTH {FHIR_AUTH!r}")
 if FHIR_BASE_URL and FHIR_AUTH == "smart" and not (SMART_TOKEN_URL and SMART_CLIENT_ID and SMART_PRIVATE_KEY):
     raise RuntimeError("FHIR_AUTH=smart needs SMART_TOKEN_URL, SMART_CLIENT_ID and SMART_PRIVATE_KEY")
+if DEV_TICK_SECONDS and AUTH_MODE != "dev":
+    raise RuntimeError("DEV_TICK_SECONDS is for local development (AUTH_MODE=dev) only")

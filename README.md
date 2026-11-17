@@ -17,6 +17,7 @@ This is an independent, production-oriented build inspired by [EIR: Healthcare A
 | [docs/READINESS.md](docs/READINESS.md) | The gates before real data, and what each part has actually been verified against |
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model and known weaknesses |
 | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Deploying, operating, incidents, backup |
+| [docs/COSTS.md](docs/COSTS.md) | Running at no cost: locally with Docker, or inside Google Cloud's free allowances |
 | [docs/INTEGRATION.md](docs/INTEGRATION.md) | What a pilot hospital must provide and what will need adapting |
 
 ## What it does
@@ -29,6 +30,14 @@ This is an independent, production-oriented build inspired by [EIR: Healthcare A
 The rules that make this safe are enforced in code, not prompts: a patient's identity comes only from their token; an agent can request a review but never decide one; nothing is ordered until a human other than the requester approves.
 
 ## Run it
+
+Quickest, with everything real except the cloud (needs Docker; see [docs/COSTS.md](docs/COSTS.md)):
+
+```bash
+docker compose up --build
+```
+
+Then open <http://localhost:3000>. Or run the two processes directly, as below.
 
 Requires [uv](https://docs.astral.sh/uv/) and Node 22+. All commands below use in-memory synthetic data.
 

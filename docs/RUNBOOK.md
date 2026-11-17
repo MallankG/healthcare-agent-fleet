@@ -4,6 +4,8 @@ How to stand the system up, operate it and respond when something breaks. **Noth
 
 ## First deployment
 
+The configuration defaults to free-tier mode. Read [COSTS.md](COSTS.md) first: it changes two of the steps below.
+
 Prerequisites: a Google Cloud project with billing, Terraform 1.9+, `gcloud` authenticated as a project owner, an identity provider that issues OIDC tokens with a `role` claim.
 
 1. Create a state bucket and add a `backend "gcs"` block to `infra/terraform/main.tf`. Local state is acceptable only for a throwaway project.

@@ -29,6 +29,7 @@ The seven gates from [prd/04-fleet-platform.md](prd/04-fleet-platform.md) that m
 | Memory Bank and managed sessions | Nothing (wiring only) | The live service |
 | SMART backend auth | Fake token endpoint | A real EHR authorization server |
 | Pub/Sub delivery | Inline bus and direct handler calls | Real Pub/Sub push |
+| Whole stack together | Manual smoke test through `docker compose` (HAPI + Firestore emulator + backend + portal): booking, conflict, background tick, audit | Automated; any cloud service |
 | Terraform | `terraform validate` | `terraform apply` |
 | Deploy workflow | Nothing | Any run |
 | Portals | Manual walkthrough of booking and supply drafting in a browser; production build | Automated UI tests; accessibility audit |

@@ -1,5 +1,6 @@
 import json
 import logging
+import threading
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from . import config, seed, trace
 from .errors import Conflict, NotFound, RuleViolation
-from .routes import router
+from .routes import router, run_tick
 
 
 class _JsonFormatter(logging.Formatter):
@@ -54,3 +55,16 @@ for exc, status in ((NotFound, 404), (Conflict, 409), (RuleViolation, 422)):
 
 if config.DB_BACKEND == "memory" and not config.FHIR_BASE_URL:
     seed.memory()  # local development: start with the synthetic baseline
+
+if config.DEV_TICK_SECONDS:
+
+    def _dev_tick() -> None:
+        try:
+            run_tick()
+        except Exception:
+            logging.getLogger("tick").exception("dev tick failed")
+        timer = threading.Timer(config.DEV_TICK_SECONDS, _dev_tick)
+        timer.daemon = True
+        timer.start()
+
+    _dev_tick()

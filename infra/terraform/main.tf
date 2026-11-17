@@ -13,6 +13,12 @@ variable "region" {
   default = "us-central1"
 }
 
+variable "free_tier" {
+  type        = bool
+  default     = true
+  description = "Keep every resource inside Google Cloud's no-cost allowances (see docs/COSTS.md). Set false for a real deployment."
+}
+
 provider "google" {
   project = var.project_id
   region  = var.region
@@ -34,6 +40,8 @@ resource "google_project_service" "apis" {
     "sts.googleapis.com",
     "monitoring.googleapis.com",
     "logging.googleapis.com",
+    "generativelanguage.googleapis.com",
+    "billingbudgets.googleapis.com",
   ])
   service            = each.value
   disable_on_destroy = false
@@ -43,14 +51,31 @@ resource "google_artifact_registry_repository" "images" {
   repository_id = "hygieia"
   location      = var.region
   format        = "DOCKER"
-  depends_on    = [google_project_service.apis]
+
+  # Free storage is 0.5 GB. Keep only the newest image of each service.
+  cleanup_policies {
+    id     = "keep-newest"
+    action = "KEEP"
+    most_recent_versions {
+      keep_count = var.free_tier ? 1 : 10
+    }
+  }
+  cleanup_policies {
+    id     = "delete-the-rest"
+    action = "DELETE"
+    condition {
+      older_than = "3600s"
+    }
+  }
+  depends_on = [google_project_service.apis]
 }
 
 resource "google_firestore_database" "default" {
-  name                              = "(default)"
-  location_id                       = var.region
-  type                              = "FIRESTORE_NATIVE"
-  point_in_time_recovery_enablement = "POINT_IN_TIME_RECOVERY_ENABLED"
+  name        = "(default)"
+  location_id = var.region
+  type        = "FIRESTORE_NATIVE"
+  # Point-in-time recovery is billed; off in free-tier mode. Turn it on before real data.
+  point_in_time_recovery_enablement = var.free_tier ? "POINT_IN_TIME_RECOVERY_DISABLED" : "POINT_IN_TIME_RECOVERY_ENABLED"
   delete_protection_state           = "DELETE_PROTECTION_ENABLED"
   depends_on                        = [google_project_service.apis]
 }

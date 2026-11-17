@@ -160,3 +160,38 @@ resource "google_monitoring_alert_policy" "tick_failing" {
 
 output "workload_identity_provider" { value = google_iam_workload_identity_pool_provider.github.name }
 output "deployer_service_account" { value = google_service_account.deployer.email }
+
+# --- spend guard ------------------------------------------------------------
+# A budget does not stop spending; it emails you. With free_tier = true any
+# charge at all means something has left the free allowances.
+
+variable "billing_account" {
+  type        = string
+  default     = ""
+  description = "Billing account ID (XXXXXX-XXXXXX-XXXXXX). Empty = no budget alert."
+}
+
+resource "google_billing_budget" "guard" {
+  count           = var.billing_account == "" ? 0 : 1
+  billing_account = var.billing_account
+  display_name    = "Hygieia spend guard"
+
+  budget_filter {
+    projects = ["projects/${data.google_project.this.number}"]
+  }
+  amount {
+    specified_amount {
+      currency_code = "USD"
+      units         = var.free_tier ? "1" : "100"
+    }
+  }
+  threshold_rules {
+    threshold_percent = 0.5
+  }
+  threshold_rules {
+    threshold_percent = 1.0
+  }
+  all_updates_rule {
+    monitoring_notification_channels = [google_monitoring_notification_channel.email.id]
+  }
+}

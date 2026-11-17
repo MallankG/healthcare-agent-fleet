@@ -31,7 +31,9 @@ jobs:
           AUTH_JWT_SECRET: ci-only-ci-only-ci-only-ci-only-0000
           DB_BACKEND: memory
           EVENT_BUS: inline
-          GOOGLE_GENAI_USE_VERTEXAI: "true"
+          # Free tier: set the GEMINI_API_KEY secret. Otherwise Vertex AI is used.
+          GOOGLE_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_GENAI_USE_VERTEXAI: ${{ secrets.GEMINI_API_KEY != '' && 'false' || 'true' }}
           GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT }}
           GOOGLE_CLOUD_LOCATION: ${{ vars.GCP_REGION }}
           AGENT_MODEL: ${{ vars.AGENT_MODEL }}

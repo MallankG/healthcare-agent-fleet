@@ -1,0 +1,80 @@
+# Running at no cost
+
+Two ways to run everything without paying. Limits and prices below were read from Google's pricing pages on 2026-11-17; they change, so re-check before relying on them.
+
+## Option 1: entirely on your own machine
+
+No cloud account, no card, no limits.
+
+```bash
+docker compose up --build
+```
+
+Then open <http://localhost:3000>. This starts a real FHIR server (HAPI), the Firestore emulator, the backend and the portals, loads synthetic data, and runs background work every 60 seconds. It was verified end to end on 2026-11-17: booking, double-booking rejection, background stock checks, audit and the portal all worked.
+
+What is different from a cloud deployment: development sign-in, events handled in-process instead of through Pub/Sub, no Model Armor screening, data lost when containers are removed.
+
+The assistant tab needs a model. Get a Gemini API key from Google AI Studio (free tier) and start with:
+
+```bash
+GOOGLE_API_KEY=your-key docker compose up --build
+```
+
+## Option 2: Google Cloud free allowances
+
+`infra/terraform` has a `free_tier` variable, **on by default**, that keeps each resource inside a no-cost allowance.
+
+**You still need a billing account.** Google requires one to use the free tier at all, and nothing here can cap spending: if usage passes an allowance, you are charged. Set `billing_account` so the configuration creates a budget that emails you at $0.50 and $1.00.
+
+| Service | Used for | Free allowance | What `free_tier = true` does |
+| --- | --- | --- | --- |
+| Cloud Run | Backend and frontend | 2 million requests, 180,000 vCPU-seconds, 360,000 GB-seconds a month | Scales to zero, bills only while handling requests, 512 MB, at most 2 instances each |
+| Firestore | Operational state, audit | 1 GiB stored; 50,000 reads, 20,000 writes, 20,000 deletes a day | Point-in-time recovery off (it is billed) |
+| Cloud Healthcare API | FHIR store for scheduling | 1 GiB structured storage; first 25,000 requests a month | Nothing to change; watch the request count (below) |
+| Pub/Sub | Workflow events | 10 GiB of messages a month | — |
+| Cloud Scheduler | Background tick | 3 jobs per billing account | One job, every 15 minutes |
+| Secret Manager | Gemini API key | 6 active secret versions, 10,000 accesses a month | One secret, one version |
+| Artifact Registry | Container images | 0.5 GB stored | Keeps only the newest image of each service |
+| Model Armor | Screening chat input and output | 2 million tokens a month | — |
+| Cloud Logging | Logs, audit lines | 50 GiB a month | — |
+| Cloud Monitoring alerts | Three alert policies | No charge until 1 September 2027; after that $0.35 a month per metric referenced | Delete or accept roughly $1 a month from that date |
+| Gemini API (API key) | The assistant | A free tier exists for `gemini-3.8-flash` and other Flash models, with rate limits | Backend uses the API key instead of Vertex AI |
+| GitHub Actions | CI | 2,000 minutes a month for private repositories on the free plan | — |
+
+### What is not free, and is therefore switched off or avoided
+
+| Thing | Why | Consequence |
+| --- | --- | --- |
+| Vertex AI model calls | No free allowance | Free-tier mode uses the Gemini API with a key instead |
+| Agent Engine sessions and Memory Bank | Billed | `agent_engine_id` is empty by default: chat sessions live in process memory and are lost on restart, and the assistant does not remember preferences between sessions |
+| An always-warm backend | A permanently running instance is billed | Scale to zero: the first request after idle takes several seconds |
+| Firestore point-in-time recovery | Billed | No point-in-time restore in free-tier mode |
+
+### Where the allowances will pinch
+
+- **FHIR requests: 25,000 a month** is the tightest limit, roughly 800 a day. A slot search is one request, a booking is three or four. Fine for a demo; a busy clinic would pass it in a day. After that it is $0.39 to $0.69 per 100,000 requests.
+- **Firestore reads: 50,000 a day.** Each background tick costs a few dozen reads, so the default 15-minute schedule uses roughly 3,000 to 5,000 a day. Do not set the tick to every minute.
+- **Artifact Registry: 0.5 GB.** The backend image is large because of the agent library. Two images may sit slightly over the limit; the overage is cents a month, not zero.
+- **Gemini free tier rate limits** are low and vary by model. The evaluation suite makes over 100 model calls and may need to be run slowly or in parts.
+
+## Free tier is for synthetic data only
+
+Two reasons this configuration must never hold real patient data:
+
+1. **On the Gemini API free tier, content is used to improve Google's products.** Anything typed into the assistant leaves your control. The paid tier and Vertex AI have different terms.
+2. Backups are off, sign-in is the development picker unless you configure an identity provider, and none of the gates in [READINESS.md](READINESS.md) are met.
+
+For a real deployment set `free_tier = false`, which restores an always-on backend, point-in-time recovery and Vertex AI.
+
+## Deploying in free-tier mode
+
+Follow "First deployment" in [RUNBOOK.md](RUNBOOK.md) with these differences:
+
+1. Leave `free_tier` at its default and set `billing_account`.
+2. Terraform creates an empty secret named `gemini-api-key`. The backend cannot start until it has a value, so on the first run apply the secret first, add the key, then apply the rest:
+   - `terraform apply -target=google_secret_manager_secret.gemini_api_key`
+   - `printf '%s' "$KEY" | gcloud secrets versions add gemini-api-key --data-file=-`
+   - `terraform apply`
+3. For the deploy workflow's evaluation gate, add the same key as a GitHub Actions secret named `GEMINI_API_KEY`.
+
+None of these cloud steps has been executed; see [READINESS.md](READINESS.md).

@@ -12,7 +12,12 @@ variable "frontend_origin" {
 }
 variable "agent_model" {
   type    = string
-  default = "gemini-3.5-flash"
+  default = "gemini-3.8-flash"
+}
+variable "tick_schedule" {
+  type        = string
+  default     = "*/15 * * * *"
+  description = "How often background work runs. Each tick costs a few dozen Firestore reads."
 }
 variable "agent_engine_id" {
   type        = string
@@ -48,13 +53,16 @@ resource "google_cloud_run_v2_service" "backend" {
   template {
     service_account = google_service_account.backend.email
     scaling {
-      min_instance_count = 1
-      max_instance_count = 10
+      # Free tier: scale to zero (the first request after idle is slow) and cap
+      # instances so a traffic spike cannot run up a bill.
+      min_instance_count = var.free_tier ? 0 : 1
+      max_instance_count = var.free_tier ? 2 : 10
     }
     containers {
       image = var.backend_image
       resources {
-        limits = { cpu = "1", memory = "1Gi" }
+        limits   = { cpu = "1", memory = var.free_tier ? "512Mi" : "1Gi" }
+        cpu_idle = true # bill only while handling requests
       }
       startup_probe {
         http_get { path = "/healthz" }
@@ -64,33 +72,63 @@ resource "google_cloud_run_v2_service" "backend" {
       }
       dynamic "env" {
         for_each = {
-          AUTH_MODE                 = "oidc"
-          OIDC_ISSUER               = var.oidc_issuer
-          OIDC_AUDIENCE             = var.oidc_audience
-          OIDC_JWKS_URL             = var.oidc_jwks_url
-          INTERNAL_INVOKER_SA       = google_service_account.invoker.email
-          INTERNAL_AUDIENCE         = local.internal_audience
-          DB_BACKEND                = "firestore"
-          EVENT_BUS                 = "pubsub"
-          PUBSUB_TOPIC              = google_pubsub_topic.workflow_events.id
-          FHIR_BASE_URL             = local.fhir_base_url
-          FHIR_AUTH                 = "google"
-          CORS_ORIGINS              = var.frontend_origin
-          AGENT_MODEL               = var.agent_model
-          AGENT_ENGINE_ID           = var.agent_engine_id
-          MODEL_ARMOR_TEMPLATE      = google_model_armor_template.chat.id
-          GOOGLE_CLOUD_PROJECT      = var.project_id
-          GOOGLE_CLOUD_LOCATION     = var.region
-          GOOGLE_GENAI_USE_VERTEXAI = "true"
+          AUTH_MODE             = "oidc"
+          OIDC_ISSUER           = var.oidc_issuer
+          OIDC_AUDIENCE         = var.oidc_audience
+          OIDC_JWKS_URL         = var.oidc_jwks_url
+          INTERNAL_INVOKER_SA   = google_service_account.invoker.email
+          INTERNAL_AUDIENCE     = local.internal_audience
+          DB_BACKEND            = "firestore"
+          EVENT_BUS             = "pubsub"
+          PUBSUB_TOPIC          = google_pubsub_topic.workflow_events.id
+          FHIR_BASE_URL         = local.fhir_base_url
+          FHIR_AUTH             = "google"
+          CORS_ORIGINS          = var.frontend_origin
+          AGENT_MODEL           = var.agent_model
+          AGENT_ENGINE_ID       = var.agent_engine_id
+          MODEL_ARMOR_TEMPLATE  = google_model_armor_template.chat.id
+          GOOGLE_CLOUD_PROJECT  = var.project_id
+          GOOGLE_CLOUD_LOCATION = var.region
+          # Vertex AI has no free allowance; the Gemini API (API key) does.
+          GOOGLE_GENAI_USE_VERTEXAI = var.free_tier ? "false" : "true"
         }
         content {
           name  = env.key
           value = env.value
         }
       }
+      dynamic "env" {
+        for_each = var.free_tier ? [1] : []
+        content {
+          name = "GOOGLE_API_KEY"
+          value_source {
+            secret_key_ref {
+              secret  = google_secret_manager_secret.gemini_api_key.secret_id
+              version = "latest"
+            }
+          }
+        }
+      }
     }
   }
   depends_on = [google_project_service.apis]
+}
+
+# Holds the Gemini API key in free-tier mode. Terraform creates the empty
+# secret; add the key yourself so it never passes through Terraform state:
+#   printf '%s' "$KEY" | gcloud secrets versions add gemini-api-key --data-file=-
+resource "google_secret_manager_secret" "gemini_api_key" {
+  secret_id = "gemini-api-key"
+  replication {
+    auto {}
+  }
+  depends_on = [google_project_service.apis]
+}
+
+resource "google_secret_manager_secret_iam_member" "backend_reads_gemini_key" {
+  secret_id = google_secret_manager_secret.gemini_api_key.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.backend.email}"
 }
 
 resource "google_cloud_run_v2_service" "frontend" {
@@ -102,7 +140,7 @@ resource "google_cloud_run_v2_service" "frontend" {
   template {
     service_account = google_service_account.frontend.email
     scaling {
-      max_instance_count = 5
+      max_instance_count = var.free_tier ? 2 : 5
     }
     containers {
       image = var.frontend_image
@@ -182,7 +220,7 @@ resource "google_service_account_iam_member" "pubsub_mints_invoker_tokens" {
 resource "google_cloud_scheduler_job" "tick" {
   name             = "hygieia-tick"
   region           = var.region
-  schedule         = "*/5 * * * *"
+  schedule         = var.tick_schedule
   attempt_deadline = "120s"
 
   http_target {

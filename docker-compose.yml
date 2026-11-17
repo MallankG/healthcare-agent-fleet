@@ -1,0 +1,61 @@
+# The whole stack on your own machine, at no cost and with no cloud account:
+# a real FHIR server, the Firestore emulator, the backend and the portals.
+#
+#   docker compose up --build        then open http://localhost:3000
+#
+# Development sign-in and synthetic data only. Data is lost when the
+# containers are removed. The assistant tab needs a Gemini API key:
+#   GOOGLE_API_KEY=... docker compose up --build
+services:
+  fhir:
+    image: hapiproject/hapi:latest
+    ports: ["8080:8080"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/fhir/metadata"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  firestore:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    command: gcloud beta emulators firestore start --host-port=0.0.0.0:8085
+    ports: ["8085:8085"]
+
+  backend:
+    build: backend
+    depends_on:
+      firestore:
+        condition: service_started
+      fhir:
+        condition: service_started
+    environment:
+      AUTH_MODE: dev
+      AUTH_JWT_SECRET: local-only-local-only-local-only-0000
+      DB_BACKEND: firestore
+      FIRESTORE_EMULATOR_HOST: firestore:8085
+      GOOGLE_CLOUD_PROJECT: demo-hygieia
+      FHIR_BASE_URL: http://fhir:8080/fhir
+      FHIR_AUTH: none
+      EVENT_BUS: inline
+      DEV_TICK_SECONDS: "60"
+      CORS_ORIGINS: http://localhost:3000
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GOOGLE_GENAI_USE_VERTEXAI: "false"
+      HOME: /tmp
+    # Wait for the FHIR server, load synthetic data, then serve.
+    command: >
+      sh -c "until /srv/.venv/bin/python -c \"import httpx; httpx.get('http://fhir:8080/fhir/metadata', timeout=5).raise_for_status()\" 2>/dev/null; do sleep 5; done;
+      /srv/.venv/bin/python -m app.seed && /srv/.venv/bin/python -m app.seed fhir &&
+      exec /srv/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    ports: ["8000:8000"]
+
+  frontend:
+    build:
+      context: frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    environment:
+      PORT: "3000"
+    depends_on: [backend]
+    ports: ["3000:3000"]
