@@ -8,7 +8,7 @@ Working notes for whoever (human or model) continues this build. Keep it current
 
 ## How to work here
 
-- Branch: `build/milestones` (pushed, CI green). `main` holds the M0 scaffold. Do not commit to `main` directly; the owner has not yet been asked whether to merge.
+- Branches: `main` and `build/milestones` are at the same commit (the owner approved the merge on 2026-11-17). Do new work on a branch and fast-forward `main` only when the owner says so.
 - Verify: `make check` (backend tests, then frontend build). gstack's `/verify` runs the same command through the `gstack:verify:` line in [CLAUDE.md](CLAUDE.md); it needs `gstack-checks trust` or `--allow-repo-commands` the first time. That declared check passes. gstack's separate `tests` lane reports FAIL because the repo has no `.gstack/pregate.json` mapping files to tests and its default runner does not know to run pytest from `backend/`; `gstack-checks run` prints a starter policy. Setting that up is open (it is toolchain configuration, not a failing test).
 - gstack itself wants two one-time answers from the owner that were deferred: whether to upgrade gstack, and whether to add its skill-routing rules to `CLAUDE.md`. Ask them once; do not decide for them.
 - Rules that must not be broken are in [CLAUDE.md](CLAUDE.md).
@@ -20,7 +20,7 @@ Legend: **done** = built and passing automated tests. **unverified** = code exis
 
 | Milestone | Code | What stops it being "reached" |
 | --- | --- | --- |
-| M0 Scaffold | done, on `main` | — |
+| M0 Scaffold | done | — |
 | M1 Real foundations | done | Never deployed. Portal sign-in is a dev user picker (identity provider not chosen). Agent never run on a real model |
 | M2 Long-running recovery | done | Pub/Sub and Scheduler path unverified. Outreach only reaches the portal inbox |
 | M3 Managed fleet | mostly done | Agent gateway and per-agent identities not built. Memory Bank and Model Armor unverified |
@@ -55,7 +55,6 @@ Things that need the owner first: see the next section.
 | Identity provider choice | Owner decision | Real portal sign-in; then delete the dev picker path from production builds |
 | Agent gateway, agent identity, agent registry | Current provider documentation for the Terraform resources. They were not written because the resource names could not be verified offline | FP-4, FP-10 |
 | Outreach channels | Provider accounts and consent rules | SMS/email/voice |
-| Merge `build/milestones` to `main` | Owner decision | — |
 | Agreements, penetration test, clinical sign-off, pilot hospital | People | M4 gates, M5 |
 
 ## Design decisions already made
@@ -96,4 +95,5 @@ Follow these unless there is a concrete reason not to; record any change here.
 Newest first. One line per working session: what changed, what is next.
 
 - 2026-11-17 (session 2): Built the code for M1 to M5 on `build/milestones`: storage seams verified against HAPI and the Firestore emulator, OIDC, audit, tracing, episodes, supply, chat with scripted-model tests, three portals, Model Armor client, SMART auth, 55-case evaluation suite, Terraform for the full runtime, CI integration and image jobs, deploy workflow, and the readiness, security, runbook and integration docs. Next: the numbered list above, or deployment once the owner provides a project.
+- 2026-11-17 (session 2, later): owner approved; `build/milestones` fast-forwarded into `main`.
 - 2026-11-17 (session 1): M0 scaffold on `main`.
