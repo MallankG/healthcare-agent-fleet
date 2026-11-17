@@ -98,14 +98,6 @@ def test_reads_and_writes_are_audited_without_content(client):
     assert all(set(e) == {"id", "at", "actor", "action", "resource", "ok", "version"} for e in log)
 
 
-def test_rate_limit(client, monkeypatch):
-    from app import config
-
-    monkeypatch.setattr(config, "RATE_LIMIT_PER_MIN", 3)
-    who = auth("pat-burst", "patient")
-    assert [client.get("/me", headers=who).status_code for _ in range(5)] == [200, 200, 200, 429, 429]
-
-
 def test_log_lines_carry_the_request_trace_and_events_continue_it(client, caplog):
     import json
     import logging

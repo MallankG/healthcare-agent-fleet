@@ -35,6 +35,7 @@ Test count at last update: 58 passing, 12 skipped locally (the skipped ones are 
 
 **Everything must be able to run on free tiers.** Keep it that way:
 
+- The load balancer (`enable_load_balancer`) is the one paid, optional piece; it stays off by default.
 - `infra/terraform` has `free_tier = true` by default. Any new resource needs a free allowance, or must be switched off when `free_tier` is true. Record it in [docs/COSTS.md](docs/COSTS.md).
 - `docker compose up --build` runs the whole stack locally at no cost and is verified. Keep it working; it is also the only place the full API has run against a real FHIR server and Firestore together.
 - The assistant uses the Gemini API with a key in free-tier mode (Vertex AI has no free allowance). Free-tier content is used to improve Google's products, so synthetic data only.
@@ -104,6 +105,7 @@ Follow these unless there is a concrete reason not to; record any change here.
 Newest first. One line per working session: what changed, what is next.
 
 - 2026-11-17 (session 2): Built the code for M1 to M5 on `build/milestones`: storage seams verified against HAPI and the Firestore emulator, OIDC, audit, tracing, episodes, supply, chat with scripted-model tests, three portals, Model Armor client, SMART auth, 55-case evaluation suite, Terraform for the full runtime, CI integration and image jobs, deploy workflow, and the readiness, security, runbook and integration docs. Next: the numbered list above, or deployment once the owner provides a project.
+- 2026-11-17 (session 4): token-bucket rate limits (`ratelimit.py`: user, chat, address, failed tokens), optional load balancer + Cloud Armor in `infra/terraform/edge.tf` (off by default: not free), Cloud Run concurrency setting, [docs/INTERVIEW.md](docs/INTERVIEW.md).
 - 2026-11-17 (session 3): free-tier mode in Terraform (scale to zero, API-key Gemini, no paid backups, image cleanup, budget alert), verified local Docker stack, in-process dev tick, [docs/COSTS.md](docs/COSTS.md). On branch `free-tier`.
 - 2026-11-17 (session 2, later): owner approved; `build/milestones` fast-forwarded into `main`.
 - 2026-11-17 (session 1): M0 scaffold on `main`.

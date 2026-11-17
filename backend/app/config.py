@@ -34,7 +34,13 @@ PUBSUB_TOPIC = _get("PUBSUB_TOPIC")  # projects/<p>/topics/workflow-events
 SITE_TZ = _get("SITE_TZ", "America/New_York")  # the clinic's timezone; slot times are local to it
 # Local stacks have no Cloud Scheduler: run the background tick in-process every N seconds.
 DEV_TICK_SECONDS = int(_get("DEV_TICK_SECONDS", "0"))
-RATE_LIMIT_PER_MIN = int(_get("RATE_LIMIT_PER_MIN", "120"))
+RATE_LIMIT_PER_MIN = int(_get("RATE_LIMIT_PER_MIN", "120"))  # per signed-in user, all routes
+CHAT_LIMIT_PER_MIN = int(_get("CHAT_LIMIT_PER_MIN", "10"))  # per patient; each turn costs model calls
+IP_LIMIT_PER_MIN = int(_get("IP_LIMIT_PER_MIN", "600"))  # per client address; generous, many users share one
+AUTH_FAIL_LIMIT_PER_MIN = int(_get("AUTH_FAIL_LIMIT_PER_MIN", "20"))  # rejected tokens per address
+# Proxies between the client and this process that append to X-Forwarded-For:
+# 1 on Cloud Run directly, 2 behind the load balancer. 0 = use the socket address.
+TRUSTED_PROXY_HOPS = int(_get("TRUSTED_PROXY_HOPS", "0"))
 CORS_ORIGINS = [o for o in _get("CORS_ORIGINS").split(",") if o]
 AGENT_MODEL = _get("AGENT_MODEL", "gemini-3.8-flash")
 GCP_PROJECT = _get("GOOGLE_CLOUD_PROJECT")

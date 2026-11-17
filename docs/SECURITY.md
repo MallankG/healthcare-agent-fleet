@@ -37,7 +37,7 @@ What is being protected, from whom, and which control answers each threat. A con
 | T11 | Patient data leaks through logs | Log lines and audit entries carry identifiers and action names only; HTTP client logging is suppressed | Tested for chat: `test_chat.py::test_audit_never_contains_message_text` |
 | T12 | Duplicate or lost workflow steps (duplicate outreach, double order, missed escalation) | Idempotent handlers; decided-but-unapplied reviews are reconciled on every tick; dead-letter topic with an alert | Tested: `test_recovery.py`, `test_supply.py` redelivery and crash tests |
 | T13 | Double booking under load | Atomic slot claim: lock in memory, `If-Match` transaction in FHIR | Tested: 50-way in memory, 12-way and stale-version against HAPI |
-| T14 | Abuse or runaway client | Per-user rate limit | Tested, but per instance only |
+| T14 | Abuse, credential guessing or a runaway client | Token-bucket limits per user, per chat, per client address, and on repeated rejected tokens; optional Cloud Armor limit at the edge | Tested: `test_ratelimit.py`. Application limits are per instance; the edge layer is unapplied |
 | T15 | Malicious content reaching or leaving the model | Model Armor on input and output, failing closed | Built; unverified against the live service |
 | T16 | Stolen deploy credentials | No stored keys: GitHub deploys through workload identity federation limited to this repository's `main` | In Terraform; unapplied |
 | T17 | A compromised agent calls arbitrary external services | Egress gateway with an allowlist | **Not built** |
@@ -50,7 +50,7 @@ Stated plainly so nobody assumes otherwise:
 
 - The portal's sign-in is a development user picker. It must not be exposed with real data. The backend refuses to start in dev mode without an explicit `AUTH_MODE=dev`.
 - T17 and T18 are open.
-- Rate limiting does not hold across instances.
+- Application rate limits are per instance. The limit that holds across instances is the optional (paid, unapplied) edge layer.
 - There is no content security policy, and no automated dependency or secret scanning in CI.
 - Care-team membership is seeded test data. In production it must come from the hospital's system of record, and getting it wrong is a privacy breach.
 - The cloud services that will hold patient data have not been checked against the provider's list of services covered for regulated health data.

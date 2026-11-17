@@ -6,7 +6,7 @@ import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from . import approvals, audit, capabilities, config, events, outreach, recovery, scheduling, seed, supply
+from . import approvals, audit, capabilities, config, events, outreach, ratelimit, recovery, scheduling, seed, supply
 from .auth import Principal, get_principal, require_role
 from .db import db
 
@@ -121,6 +121,7 @@ class ChatTurn(BaseModel):
 async def chat_turn(body: ChatTurn, p: Principal = Depends(patient)):
     from . import chat  # needs the `agent` extra
 
+    ratelimit.check(f"chat:{p.sub}", config.CHAT_LIMIT_PER_MIN)
     return await chat.turn(p.sub, body.message, body.session_id)
 
 

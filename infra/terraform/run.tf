@@ -48,10 +48,15 @@ resource "google_cloud_run_v2_service" "backend" {
   name                = "hygieia-backend"
   location            = var.region
   deletion_protection = true
-  ingress             = "INGRESS_TRAFFIC_ALL"
+  # With the load balancer on, refuse traffic that tries to go around it.
+  ingress = var.enable_load_balancer ? "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER" : "INGRESS_TRAFFIC_ALL"
 
   template {
     service_account = google_service_account.backend.email
+    # Cloud Run spreads requests across instances by itself. This is how many
+    # one instance takes at once before another is started (or, at the
+    # instance cap, before requests queue and then fail with 429).
+    max_instance_request_concurrency = 40
     scaling {
       # Free tier: scale to zero (the first request after idle is slow) and cap
       # instances so a traffic spike cannot run up a bill.
@@ -72,18 +77,20 @@ resource "google_cloud_run_v2_service" "backend" {
       }
       dynamic "env" {
         for_each = {
-          AUTH_MODE             = "oidc"
-          OIDC_ISSUER           = var.oidc_issuer
-          OIDC_AUDIENCE         = var.oidc_audience
-          OIDC_JWKS_URL         = var.oidc_jwks_url
-          INTERNAL_INVOKER_SA   = google_service_account.invoker.email
-          INTERNAL_AUDIENCE     = local.internal_audience
-          DB_BACKEND            = "firestore"
-          EVENT_BUS             = "pubsub"
-          PUBSUB_TOPIC          = google_pubsub_topic.workflow_events.id
-          FHIR_BASE_URL         = local.fhir_base_url
-          FHIR_AUTH             = "google"
-          CORS_ORIGINS          = var.frontend_origin
+          AUTH_MODE           = "oidc"
+          OIDC_ISSUER         = var.oidc_issuer
+          OIDC_AUDIENCE       = var.oidc_audience
+          OIDC_JWKS_URL       = var.oidc_jwks_url
+          INTERNAL_INVOKER_SA = google_service_account.invoker.email
+          INTERNAL_AUDIENCE   = local.internal_audience
+          DB_BACKEND          = "firestore"
+          EVENT_BUS           = "pubsub"
+          PUBSUB_TOPIC        = google_pubsub_topic.workflow_events.id
+          FHIR_BASE_URL       = local.fhir_base_url
+          FHIR_AUTH           = "google"
+          CORS_ORIGINS        = var.frontend_origin
+          # Cloud Run appends the client address; the load balancer adds one more hop.
+          TRUSTED_PROXY_HOPS    = var.enable_load_balancer ? "2" : "1"
           AGENT_MODEL           = var.agent_model
           AGENT_ENGINE_ID       = var.agent_engine_id
           MODEL_ARMOR_TEMPLATE  = google_model_armor_template.chat.id
@@ -135,7 +142,7 @@ resource "google_cloud_run_v2_service" "frontend" {
   name                = "hygieia-frontend"
   location            = var.region
   deletion_protection = true
-  ingress             = "INGRESS_TRAFFIC_ALL"
+  ingress             = var.enable_load_balancer ? "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER" : "INGRESS_TRAFFIC_ALL"
 
   template {
     service_account = google_service_account.frontend.email

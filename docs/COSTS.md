@@ -49,6 +49,7 @@ GOOGLE_API_KEY=your-key docker compose up --build
 | Agent Engine sessions and Memory Bank | Billed | `agent_engine_id` is empty by default: chat sessions live in process memory and are lost on restart, and the assistant does not remember preferences between sessions |
 | An always-warm backend | A permanently running instance is billed | Scale to zero: the first request after idle takes several seconds |
 | Firestore point-in-time recovery | Billed | No point-in-time restore in free-tier mode |
+| Global load balancer and Cloud Armor (`enable_load_balancer`) | A forwarding rule is billed by the hour, roughly $18 a month, plus Cloud Armor policy and rule charges | Off by default. Cloud Run still spreads load across instances itself, and the application enforces its own rate limits. You lose a single custom domain for portal and API, and a rate limit that holds across all instances |
 
 ### Where the allowances will pinch
 

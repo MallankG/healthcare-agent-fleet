@@ -126,6 +126,20 @@ Rules that follow from this:
 
 Gaps against this table today: the portal uses a development sign-in; the audit log is in the ordinary document store rather than tamper-resistant storage; rate limiting is per instance; the agent gateway and per-agent identities are not built. See [SECURITY.md](SECURITY.md) for the threat model and [READINESS.md](READINESS.md) for the gates.
 
+## Load and abuse control
+
+Three layers, from the outside in. Only the last two exist in free-tier mode.
+
+| Layer | What it does | Where | Cost |
+| --- | --- | --- | --- |
+| Edge (optional) | Global HTTPS load balancer: one domain, `/api/*` to the backend and everything else to the portal. Cloud Armor refuses an address above 300 requests a minute and bans repeat offenders for five minutes. Cloud Run then accepts traffic only from the load balancer | `infra/terraform/edge.tf`, `enable_load_balancer` | Paid; off by default |
+| Platform | Cloud Run balances requests across instances automatically, starts a new instance when one is handling 40 requests, and stops at a fixed instance cap | `infra/terraform/run.tf` | Free allowance |
+| Application | Token-bucket limits: 120 a minute per signed-in user, 10 a minute per patient on chat (each turn costs model calls), 600 a minute per client address, and an address that sends 20 rejected tokens in a minute is cut off before token verification | `backend/app/ratelimit.py`, `main.py` | Free |
+
+Limits return `429` with a `Retry-After` header. The client address is taken from `X-Forwarded-For` counting from the right by the number of proxies we operate (`TRUSTED_PROXY_HOPS`), because everything to the left of that is written by the client and can be forged.
+
+Application buckets live in each instance's memory, so with N instances a client can reach N times the limit. With the instance cap at 2 that is an acceptable worst case; a limit that must hold exactly belongs at the edge.
+
 ## Data
 
 | Data | Store | Why |

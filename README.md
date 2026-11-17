@@ -18,6 +18,7 @@ This is an independent, production-oriented build inspired by [EIR: Healthcare A
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model and known weaknesses |
 | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Deploying, operating, incidents, backup |
 | [docs/COSTS.md](docs/COSTS.md) | Running at no cost: locally with Docker, or inside Google Cloud's free allowances |
+| [docs/INTERVIEW.md](docs/INTERVIEW.md) | Interview questions about this project, with answers grounded in what was actually built |
 | [docs/INTEGRATION.md](docs/INTEGRATION.md) | What a pilot hospital must provide and what will need adapting |
 
 ## What it does
@@ -87,7 +88,8 @@ AUTH_MODE=dev AUTH_JWT_SECRET=dev-secret-dev-secret-dev-secret-00 DB_BACKEND=mem
 
 ```
 backend/app/
-  auth.py            token verification (dev and OIDC), roles, rate limit
+  auth.py            token verification (dev and OIDC), roles
+  ratelimit.py       token-bucket limits (user, chat, address, failed tokens)
   routes.py          HTTP API; translates HTTP to domain calls
   scheduling.py      booking rules            fhir.py     scheduling repository (memory, FHIR)
   recovery.py        recovery episodes        db.py       document store (memory, Firestore)

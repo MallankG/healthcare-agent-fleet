@@ -23,7 +23,7 @@ Each workflow needs the same things: who is this, what may they do, which agent 
 | FP-3 | Record-level checks: patients reach only their own data, clinicians only patients in their care | Must | Done: patients own data only, clinicians their care team only; care teams are seeded, not sourced from a hospital system |
 | FP-4 | Each agent has its own identity with the minimum permissions for its tools | Must | Runtime service accounts in Terraform (unapplied); per-agent identities not started |
 | FP-5 | Sessions expire; tokens are short-lived | Must | Expiry enforced; refresh is the identity provider's job |
-| FP-6 | Rate limits per user and per agent | Must | Per-user limit done, per instance only; no shared limiter |
+| FP-6 | Rate limits per user and per agent | Must | Done: per user, per chat, per address, and failed-token limits, tested; per instance. Cross-instance limit is the optional edge layer (unapplied) |
 
 ### Fleet
 

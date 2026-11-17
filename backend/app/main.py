@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import config, seed, trace
+from . import config, ratelimit, seed, trace
 from .errors import Conflict, NotFound, RuleViolation
 from .routes import router, run_tick
 
@@ -36,10 +36,33 @@ if config.CORS_ORIGINS:
 
 
 
+def client_address(request: Request) -> str:
+    """The address of the real client. X-Forwarded-For is client-controlled
+    except for the entries our own proxies append, so count from the right."""
+    hops = config.TRUSTED_PROXY_HOPS
+    forwarded = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
+    if hops and len(forwarded) >= hops:
+        return forwarded[-hops]
+    return request.client.host if request.client else "unknown"
+
+
 @app.middleware("http")
-async def _trace_request(request: Request, call_next):
+async def _edge(request: Request, call_next):
     trace.start(request.headers.get("x-cloud-trace-context"))
-    return await call_next(request)
+    if request.url.path == "/healthz" or request.method == "OPTIONS":
+        return await call_next(request)
+    ip = client_address(request)
+    # 1) overall per-address ceiling  2) an address that keeps sending bad
+    # tokens is cut off before it reaches token verification again.
+    wait = ratelimit.wait_seconds(f"ip:{ip}", config.IP_LIMIT_PER_MIN) or ratelimit.exhausted(
+        f"authfail:{ip}", config.AUTH_FAIL_LIMIT_PER_MIN
+    )
+    if wait:
+        return JSONResponse({"detail": "rate limit exceeded"}, status_code=429, headers=ratelimit.retry_after(wait))
+    response = await call_next(request)
+    if response.status_code == 401:
+        ratelimit.wait_seconds(f"authfail:{ip}", config.AUTH_FAIL_LIMIT_PER_MIN)
+    return response
 
 
 for exc, status in ((NotFound, 404), (Conflict, 409), (RuleViolation, 422)):

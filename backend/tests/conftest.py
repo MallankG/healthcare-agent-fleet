@@ -7,6 +7,9 @@ os.environ.update(
     EVENT_BUS="inline",
     FHIR_BASE_URL="",
     RATE_LIMIT_PER_MIN="100000",
+    CHAT_LIMIT_PER_MIN="100000",
+    IP_LIMIT_PER_MIN="100000",
+    AUTH_FAIL_LIMIT_PER_MIN="100000",
 )
 
 import time
@@ -16,7 +19,7 @@ import jwt
 import pytest
 from fastapi.testclient import TestClient
 
-from app import clock, seed, supplier
+from app import clock, ratelimit, seed, supplier
 from app.main import app
 
 T0 = datetime(2027, 1, 10, 8, 0, tzinfo=timezone.utc)
@@ -38,6 +41,7 @@ def fresh():
     clock.freeze(T0)
     seed.memory()
     supplier.orders.clear()
+    ratelimit.reset()
     supplier.quote_note = "Standard terms apply."
     yield
     clock.freeze(None)
