@@ -166,7 +166,7 @@ Chosen over a workflow engine because the state machines are small and the piece
 
 | # | Decision | Reason | Revisit when |
 | --- | --- | --- | --- |
-| 1 | Google Cloud, ADK, Gemini | Matches the reference project; Healthcare API gives a managed FHIR store | A target hospital mandates another cloud |
+| 1 | Google Cloud, ADK, Gemini | One provider covers hosting, a managed FHIR store (Healthcare API) and an agent framework with first-party model support | A target hospital mandates another cloud |
 | 2 | Backend is the only data path, including for agents | One place to enforce and audit access | Never |
 | 3 | Capability registry is an in-process dict | One service today | Agents run as separate services: move to Agent Registry |
 | 4 | Pub/Sub + Scheduler, no workflow engine | Small state machines | Workflows need compensation or complex branching |

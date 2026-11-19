@@ -41,7 +41,7 @@ Test count at last update: 58 passing, 12 skipped locally (the skipped ones are 
 - `infra/terraform` has `free_tier = true` by default. Any new resource needs a free allowance, or must be switched off when `free_tier` is true. Record it in [docs/COSTS.md](docs/COSTS.md).
 - `docker compose up --build` runs the whole stack locally at no cost and is verified. Keep it working; it is also the only place the full API has run against a real FHIR server and Firestore together.
 - The assistant uses the Gemini API with a key in free-tier mode (Vertex AI has no free allowance). Free-tier content is used to improve Google's products, so synthetic data only.
-- Default model is `gemini-3.8-flash`, which Google's Gemini API pricing page listed with a free tier on 2026-11-17. `gemini-3.5-flash` (from the Devpost page) was not on that list.
+- Default model is `gemini-3.8-flash`, which Google's Gemini API pricing page listed with a free tier on 2026-11-17. `gemini-3.5-flash`, the earlier default, was not on that list.
 
 ## Next, in order
 
