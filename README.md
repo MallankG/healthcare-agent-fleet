@@ -2,7 +2,7 @@
 
 A hospital agent fleet: software agents that coordinate patient access, post-procedure recovery follow-up and supply replenishment, with deterministic authorization and human approval for anything clinical or financial.
 
-This is an independent, production-oriented build inspired by [EIR: Healthcare Agent Fleet](https://devpost.com/software/eir-healthcare-agent-fleet). No code is taken from that project. "Hygieia" is a working name.
+Built as a production-minded portfolio project: the goal was not a demo that works once, but a system whose safety properties are enforced in code and proven by tests.
 
 > **Status: built and tested locally; never deployed; not ready for real patients.** Synthetic data only. Not HIPAA compliant, not a medical device, and it does not diagnose. [docs/READINESS.md](docs/READINESS.md) says exactly what is and is not proven.
 
@@ -11,7 +11,7 @@ This is an independent, production-oriented build inspired by [EIR: Healthcare A
 | Read this | For |
 | --- | --- |
 | [HANDOFF.md](HANDOFF.md) | Current state, what is next, what is blocked. Start here to continue the work |
-| [docs/PROJECT_EXPLAINER.md](docs/PROJECT_EXPLAINER.md) | What the original project is, the ideas behind it, what "production level" adds |
+| [docs/PROJECT_EXPLAINER.md](docs/PROJECT_EXPLAINER.md) | What Hygieia does, the ideas behind it, the stack, and what "production level" adds |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, data flow, security model, decisions |
 | [docs/prd/](docs/prd/README.md) | Requirements per product area, with the state of each, and the roadmap |
 | [docs/READINESS.md](docs/READINESS.md) | The gates before real data, and what each part has actually been verified against |
@@ -109,3 +109,7 @@ docs/                everything in the table above
 ```
 
 Deliberate shortcuts are marked in code with `ponytail:` comments naming the limit and the upgrade path. Search for them before relying on a module at scale.
+
+## Acknowledgements
+
+The idea of a coordinated hospital agent fleet was sparked by the [EIR: Healthcare Agent Fleet](https://devpost.com/software/eir-healthcare-agent-fleet) hackathon entry. Hygieia is a separate implementation; no code was taken from it.
