@@ -9,3 +9,7 @@ next-env.d.ts
 *.tfstate*
 *.tfvars
 .DS_Store
+
+# HyperFrames working files
+brag-output/composition/.hyperframes/
+brag-output/.*.hf-transaction-*/

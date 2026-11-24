@@ -1,0 +1,90 @@
+<template>
+  <style>
+@font-face{font-family:"Geist";src:url("assets/fonts/geist.woff2") format("woff2");font-weight:100 900;}
+@font-face{font-family:"Geist Mono";src:url("assets/fonts/geist-mono.woff2") format("woff2");font-weight:100 900;}
+@font-face{font-family:"Instrument Serif";src:url("assets/fonts/instrument-serif.woff2") format("woff2");font-style:normal;font-weight:400;}
+@font-face{font-family:"Instrument Serif";src:url("assets/fonts/instrument-serif-italic.woff2") format("woff2");font-style:italic;font-weight:400;}
+#root{position:absolute;inset:0;overflow:hidden;background:#07080d;color:#f4f6ff;font-family:"Geist",sans-serif;}
+#root *{box-sizing:border-box;margin:0;}
+.bg{position:absolute;inset:0;background:radial-gradient(1100px 640px at 8% -8%,rgba(34,229,165,.17),transparent 62%),radial-gradient(1000px 620px at 100% 0%,rgba(165,148,255,.18),transparent 62%);}
+.serif{font-family:"Instrument Serif",serif;font-weight:400;letter-spacing:-.01em;}
+.grad{font-style:italic;background:linear-gradient(120deg,#22e5a5,#4daaff 50%,#a594ff);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em;}
+.mono{font-family:"Geist Mono",monospace;}
+.label{font-family:"Geist Mono",monospace;font-size:26px;letter-spacing:.16em;text-transform:uppercase;color:#8e95ad;}
+.muted{color:#8e95ad;}
+.card{background:#10121b;border:1px solid #242838;border-radius:28px;box-shadow:0 30px 70px -40px rgba(0,0,0,.9);}
+.badge{display:inline-flex;align-items:center;gap:10px;padding:8px 20px;border-radius:999px;font-size:26px;font-weight:600;background:#181b27;color:#8e95ad;white-space:nowrap;}
+.badge.ok{background:rgba(62,224,155,.14);color:#3ee09b}.badge.warn{background:rgba(255,197,61,.15);color:#ffc53d}
+.badge.danger{background:rgba(255,93,110,.16);color:#ff5d6e}.badge.ai{background:rgba(165,148,255,.17);color:#a594ff}
+.badge.brand{background:rgba(34,229,165,.14);color:#22e5a5}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 30px;border-radius:999px;font-size:28px;font-weight:600;background:#22e5a5;color:#03130d;white-space:nowrap;}
+.btn.ghost{background:transparent;color:#ff5d6e;border:1px solid rgba(255,93,110,.45);}
+.cap{position:absolute;left:150px;top:290px;width:600px;}
+.cap h2{font-size:88px;line-height:1.0;margin-top:26px;}
+.cap p{font-size:31px;line-height:1.45;margin-top:28px;color:#8e95ad;}
+.stage{position:absolute;left:860px;top:140px;width:920px;height:800px;}
+.msg{max-width:660px;padding:18px 26px;border-radius:26px;font-size:30px;line-height:1.35;}
+.msg.bot{background:#181b27;border:1px solid #242838;border-bottom-left-radius:8px;}
+.msg.me{background:#22e5a5;color:#03130d;border-bottom-right-radius:8px;margin-left:auto;}
+.avatar{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-weight:700;font-size:28px;background:rgba(34,229,165,.14);color:#22e5a5;flex:none;}
+.avatar.ai{background:rgba(165,148,255,.17);color:#a594ff;}
+.row{display:flex;align-items:center;gap:20px;}
+</style>
+  <div id="root" data-composition-id="supply" data-width="1920" data-height="1080">
+    <div class="bg" id="supply-bg"></div>
+
+    <div class="cap" id="sup-cap">
+      <div class="label">03 · Supply</div>
+      <h2 class="serif">Agents draft. <span class="grad">People approve.</span></h2>
+      <p>Nothing ships until someone other than the requester says yes. Orders over $5,000 need two.</p>
+    </div>
+    <div class="stage">
+      <div class="card" id="sup-stock" style="position:absolute;left:0;right:0;top:0;height:220px;padding:36px 40px;">
+        <div class="row" style="justify-content:space-between;"><div style="font-size:34px;font-weight:600;">gloves-m</div><span class="badge danger" id="sup-low">● Low</span></div>
+        <div class="row" style="margin-top:18px;gap:12px;"><span id="sup-onhand" style="font-size:56px;font-weight:600;letter-spacing:-.03em;">120</span><span class="muted" style="font-size:28px;">on hand · reorder below 100</span></div>
+        <div style="margin-top:18px;height:14px;border-radius:999px;background:#181b27;overflow:hidden;"><div id="sup-bar" style="height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#22e5a5,#4daaff);transform-origin:left center;"></div></div>
+      </div>
+      <div class="card" id="sup-po" style="position:absolute;left:0;right:0;top:260px;height:330px;padding:36px 40px;border-color:rgba(165,148,255,.32);">
+        <div class="row" style="justify-content:space-between;"><span class="label">Drafted by the procurement agent</span><span style="display:inline-grid;justify-items:end;"><span class="badge warn" id="sup-s1" style="grid-area:1/1;">draft</span><span class="badge brand" id="sup-s2" style="grid-area:1/1;opacity:0;">authorized</span><span class="badge ok" id="sup-s3" style="grid-area:1/1;opacity:0;">transmitted</span></span></div>
+        <div class="serif" style="font-size:72px;margin-top:20px;">500 × gloves-m</div>
+        <div class="muted" style="font-size:26px;margin-top:6px;">$60.00 · 3-day lead time · requested by Lee</div>
+        <div class="row" style="margin-top:28px;gap:16px;"><span class="btn ghost">Reject</span><span class="btn" id="sup-approve">Approve</span><span class="muted" style="font-size:28px;">signed in as Mora</span></div>
+      </div>
+      <svg id="sup-cursor" width="44" height="44" viewBox="0 0 24 24" style="position:absolute;left:0;top:0;"><path d="M4 3l14 8-6 1.5L9 19z" fill="#f4f6ff" stroke="#07080d" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      <div class="card" id="sup-sent" style="position:absolute;left:0;right:0;top:630px;height:120px;padding:0 40px;display:flex;align-items:center;gap:20px;">
+        <span class="badge ok" style="font-size:28px;">✓ Sent to supplier exactly once</span><span class="mono muted" style="font-size:26px;">CONF-1 · idempotency key po-gloves-m-1</span>
+      </div>
+    </div>
+  </div>
+  <script>
+  (() => {
+
+const $ = (s) => document.querySelector(s);
+const chars = (sel) => { const el = $(sel); const t = el.textContent; el.textContent = "";
+  for (const c of t) { const s = document.createElement("span"); s.textContent = c; el.appendChild(s); } return el.children; };
+const blurIn = (tl, target, at, dur = 0.5, y = 0) => tl.fromTo(target, { opacity: 0, filter: "blur(10px)", y },
+  { opacity: 1, filter: "blur(0px)", y: 0, duration: dur, ease: "expo.out" }, at);
+const out = (tl, target, at, dur = 0.3) => tl.to(target, { opacity: 0, filter: "blur(8px)", duration: dur, ease: "power3.in" }, at);
+
+    const tl = gsap.timeline({ paused: true });
+
+    blurIn(tl, "#sup-cap", 0.2, 0.6, 20);
+    blurIn(tl, "#sup-stock", 0.4, 0.6, 30);
+    tl.fromTo("#sup-onhand", { innerText: 120 }, { innerText: 40, snap: { innerText: 1 }, duration: 1.6, ease: "power2.in" }, 0.9);
+    tl.fromTo("#sup-bar", { scaleX: 0.6, background: "linear-gradient(90deg,#22e5a5,#4daaff)" }, { scaleX: 0.2, background: "linear-gradient(90deg,#ff5d6e,#ffc53d)", duration: 1.6, ease: "power2.in" }, 0.9);
+    tl.fromTo("#sup-low", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 2.4);
+    tl.fromTo("#sup-po", { opacity: 0, y: 40, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "expo.out" }, 3.0);
+    tl.fromTo("#sup-cursor", { opacity: 0, x: 820, y: 760 }, { opacity: 1, x: 520, y: 540, duration: 1.2, ease: "power3.inOut" }, 5.0);
+    tl.fromTo("#sup-approve", { scale: 1 }, { scale: 0.93, duration: 0.08, yoyo: true, repeat: 1 }, 6.2);
+    tl.fromTo("#sup-s1", { opacity: 1 }, { opacity: 0, duration: 0.15 }, 6.3);
+    tl.fromTo("#sup-s2", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, 6.3);
+    tl.to("#sup-s2", { opacity: 0, duration: 0.15 }, 7.0);
+    tl.fromTo("#sup-s3", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, 7.0);
+    tl.to("#sup-cursor", { opacity: 0, duration: 0.3 }, 7.2);
+    blurIn(tl, "#sup-sent", 7.3, 0.5, 20);
+    out(tl, ["#sup-cap", "#sup-stock", "#sup-po", "#sup-sent"], 11.6, 0.35);
+
+    window.__timelines["supply"] = tl;
+  })();
+  </script>
+</template>
