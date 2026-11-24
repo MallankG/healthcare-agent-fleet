@@ -694,7 +694,7 @@ wheels = [
 ]
 
 [[package]]
-name = "hygieia-backend"
+name = "relay-backend"
 version = "0.2.0"
 source = { virtual = "." }
 dependencies = [

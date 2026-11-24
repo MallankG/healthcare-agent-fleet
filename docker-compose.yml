@@ -34,7 +34,7 @@ services:
       AUTH_JWT_SECRET: local-only-local-only-local-only-0000
       DB_BACKEND: firestore
       FIRESTORE_EMULATOR_HOST: firestore:8085
-      GOOGLE_CLOUD_PROJECT: demo-hygieia
+      GOOGLE_CLOUD_PROJECT: demo-relay
       FHIR_BASE_URL: http://fhir:8080/fhir
       FHIR_AUTH: none
       EVENT_BUS: inline

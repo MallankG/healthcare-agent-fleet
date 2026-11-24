@@ -48,7 +48,7 @@ resource "google_project_service" "apis" {
 }
 
 resource "google_artifact_registry_repository" "images" {
-  repository_id = "hygieia"
+  repository_id = "relay"
   location      = var.region
   format        = "DOCKER"
 
@@ -91,7 +91,7 @@ resource "google_pubsub_topic" "workflow_dead_letter" {
 }
 
 resource "google_healthcare_dataset" "main" {
-  name       = "hygieia"
+  name       = "relay"
   location   = var.region
   depends_on = [google_project_service.apis]
 }
@@ -106,8 +106,8 @@ resource "google_healthcare_fhir_store" "scheduling" {
 
 # Backend runs as its own least-privilege identity, never the default compute account.
 resource "google_service_account" "backend" {
-  account_id   = "hygieia-backend"
-  display_name = "Hygieia backend (Cloud Run)"
+  account_id   = "relay-backend"
+  display_name = "Relay backend (Cloud Run)"
 }
 
 resource "google_project_iam_member" "backend" {

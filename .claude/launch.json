@@ -4,14 +4,14 @@
     {
       "name": "backend",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "cd backend && AUTH_MODE=dev AUTH_JWT_SECRET=dev-secret-dev-secret-dev-secret-00 DB_BACKEND=memory EVENT_BUS=inline CORS_ORIGINS=http://localhost:3000 uv run --extra agent uvicorn app.main:app --port 8000"],
-      "port": 8000
+      "runtimeArgs": ["-c", "cd backend && AUTH_MODE=dev AUTH_JWT_SECRET=dev-secret-dev-secret-dev-secret-00 DB_BACKEND=memory EVENT_BUS=inline CORS_ORIGINS=http://localhost:3100 uv run --extra agent uvicorn app.main:app --port 8100"],
+      "port": 8100
     },
     {
       "name": "frontend",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "cd frontend && npm run dev -- --port 3000"],
-      "port": 3000
+      "runtimeArgs": ["-c", "cd frontend && NEXT_PUBLIC_API_URL=http://localhost:8100 npm run dev -- --port 3100"],
+      "port": 3100
     }
   ]
 }

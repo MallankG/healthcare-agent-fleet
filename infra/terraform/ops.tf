@@ -29,8 +29,8 @@ resource "google_iam_workload_identity_pool_provider" "github" {
 }
 
 resource "google_service_account" "deployer" {
-  account_id   = "hygieia-deployer"
-  display_name = "Hygieia CI deployer"
+  account_id   = "relay-deployer"
+  display_name = "Relay CI deployer"
 }
 
 resource "google_service_account_iam_member" "github_impersonates_deployer" {
@@ -62,7 +62,7 @@ resource "google_service_account_iam_member" "deployer_acts_as" {
 
 resource "google_model_armor_template" "chat" {
   location    = var.region
-  template_id = "hygieia-chat"
+  template_id = "relay-chat"
 
   filter_config {
     pi_and_jailbreak_filter_settings {
@@ -95,13 +95,13 @@ resource "google_project_iam_member" "backend_model_armor" {
 # --- alerting ---------------------------------------------------------------
 
 resource "google_monitoring_notification_channel" "email" {
-  display_name = "Hygieia on-call"
+  display_name = "Relay on-call"
   type         = "email"
   labels       = { email_address = var.alert_email }
 }
 
 resource "google_monitoring_alert_policy" "dead_letters" {
-  display_name = "Hygieia: workflow events dead-lettered"
+  display_name = "Relay: workflow events dead-lettered"
   combiner     = "OR"
   conditions {
     display_name = "Messages waiting in the dead-letter hold"
@@ -120,7 +120,7 @@ resource "google_monitoring_alert_policy" "dead_letters" {
 }
 
 resource "google_monitoring_alert_policy" "backend_errors" {
-  display_name = "Hygieia: backend 5xx responses"
+  display_name = "Relay: backend 5xx responses"
   combiner     = "OR"
   conditions {
     display_name = "More than 5 server errors in 5 minutes"
@@ -143,7 +143,7 @@ resource "google_monitoring_alert_policy" "backend_errors" {
 # recovery.remind_overdue_reviews); this catches the scheduler itself failing.
 resource "google_monitoring_alert_policy" "tick_failing" {
   count        = var.enable_workers ? 1 : 0
-  display_name = "Hygieia: scheduler tick failing"
+  display_name = "Relay: scheduler tick failing"
   combiner     = "OR"
   conditions {
     display_name = "Tick job attempts are erroring"
@@ -175,7 +175,7 @@ variable "billing_account" {
 resource "google_billing_budget" "guard" {
   count           = var.billing_account == "" ? 0 : 1
   billing_account = var.billing_account
-  display_name    = "Hygieia spend guard"
+  display_name    = "Relay spend guard"
 
   budget_filter {
     projects = ["projects/${data.google_project.this.number}"]

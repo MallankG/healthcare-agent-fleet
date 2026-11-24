@@ -3,7 +3,7 @@ an emulator is available:
 
     docker run -d --name fs -p 8085:8085 gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators \\
         gcloud beta emulators firestore start --host-port=0.0.0.0:8085
-    FIRESTORE_EMULATOR_HOST=localhost:8085 GOOGLE_CLOUD_PROJECT=demo-hygieia uv run --extra gcp pytest tests/test_db_contract.py
+    FIRESTORE_EMULATOR_HOST=localhost:8085 GOOGLE_CLOUD_PROJECT=demo-relay uv run --extra gcp pytest tests/test_db_contract.py
 """
 import os
 from concurrent.futures import ThreadPoolExecutor

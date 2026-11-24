@@ -1,4 +1,4 @@
-# Hygieia
+# Relay
 
 A hospital agent fleet: software agents that coordinate patient access, post-procedure recovery follow-up and supply replenishment, with deterministic authorization and human approval for anything clinical or financial.
 
@@ -11,7 +11,7 @@ Built as a production-minded portfolio project: the goal was not a demo that wor
 | Read this | For |
 | --- | --- |
 | [HANDOFF.md](HANDOFF.md) | Current state, what is next, what is blocked. Start here to continue the work |
-| [docs/PROJECT_EXPLAINER.md](docs/PROJECT_EXPLAINER.md) | What Hygieia does, the ideas behind it, the stack, and what "production level" adds |
+| [docs/PROJECT_EXPLAINER.md](docs/PROJECT_EXPLAINER.md) | What Relay does, the ideas behind it, the stack, and what "production level" adds |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, data flow, security model, decisions |
 | [docs/prd/](docs/prd/README.md) | Requirements per product area, with the state of each, and the roadmap |
 | [docs/READINESS.md](docs/READINESS.md) | The gates before real data, and what each part has actually been verified against |
@@ -112,4 +112,4 @@ Deliberate shortcuts are marked in code with `ponytail:` comments naming the lim
 
 ## Acknowledgements
 
-The idea of a coordinated hospital agent fleet was sparked by the [EIR: Healthcare Agent Fleet](https://devpost.com/software/eir-healthcare-agent-fleet) hackathon entry. Hygieia is a separate implementation; no code was taken from it.
+The idea of a coordinated hospital agent fleet was sparked by the [EIR: Healthcare Agent Fleet](https://devpost.com/software/eir-healthcare-agent-fleet) hackathon entry. Relay is a separate implementation; no code was taken from it.

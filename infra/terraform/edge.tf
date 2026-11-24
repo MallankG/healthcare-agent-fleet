@@ -39,7 +39,7 @@ resource "google_project_service" "compute" {
 
 resource "google_compute_security_policy" "edge" {
   count = local.lb
-  name  = "hygieia-edge"
+  name  = "relay-edge"
 
   rule {
     description = "Per-address rate limit; repeat offenders are banned for five minutes"
@@ -85,7 +85,7 @@ resource "google_compute_region_network_endpoint_group" "service" {
     backend  = google_cloud_run_v2_service.backend.name
     frontend = google_cloud_run_v2_service.frontend.name
   } : {}
-  name                  = "hygieia-${each.key}"
+  name                  = "relay-${each.key}"
   region                = var.region
   network_endpoint_type = "SERVERLESS"
   cloud_run {
@@ -96,7 +96,7 @@ resource "google_compute_region_network_endpoint_group" "service" {
 
 resource "google_compute_backend_service" "service" {
   for_each              = google_compute_region_network_endpoint_group.service
-  name                  = "hygieia-${each.key}"
+  name                  = "relay-${each.key}"
   load_balancing_scheme = "EXTERNAL_MANAGED"
   protocol              = "HTTPS"
   security_policy       = google_compute_security_policy.edge[0].id
@@ -112,7 +112,7 @@ resource "google_compute_backend_service" "service" {
 # /api/* goes to the backend with the prefix removed; everything else to the portal.
 resource "google_compute_url_map" "edge" {
   count           = local.lb
-  name            = "hygieia"
+  name            = "relay"
   default_service = google_compute_backend_service.service["frontend"].id
 
   host_rule {
@@ -139,7 +139,7 @@ resource "google_compute_url_map" "edge" {
 
 resource "google_compute_managed_ssl_certificate" "edge" {
   count = local.lb
-  name  = "hygieia"
+  name  = "relay"
   managed {
     domains = [var.domain]
   }
@@ -148,20 +148,20 @@ resource "google_compute_managed_ssl_certificate" "edge" {
 
 resource "google_compute_global_address" "edge" {
   count      = local.lb
-  name       = "hygieia"
+  name       = "relay"
   depends_on = [google_project_service.compute]
 }
 
 resource "google_compute_target_https_proxy" "edge" {
   count            = local.lb
-  name             = "hygieia"
+  name             = "relay"
   url_map          = google_compute_url_map.edge[0].id
   ssl_certificates = [google_compute_managed_ssl_certificate.edge[0].id]
 }
 
 resource "google_compute_global_forwarding_rule" "https" {
   count                 = local.lb
-  name                  = "hygieia-https"
+  name                  = "relay-https"
   load_balancing_scheme = "EXTERNAL_MANAGED"
   ip_address            = google_compute_global_address.edge[0].id
   port_range            = "443"
@@ -171,7 +171,7 @@ resource "google_compute_global_forwarding_rule" "https" {
 # Plain HTTP only redirects to HTTPS.
 resource "google_compute_url_map" "redirect" {
   count = local.lb
-  name  = "hygieia-http-redirect"
+  name  = "relay-http-redirect"
   default_url_redirect {
     https_redirect = true
     strip_query    = false
@@ -181,13 +181,13 @@ resource "google_compute_url_map" "redirect" {
 
 resource "google_compute_target_http_proxy" "redirect" {
   count   = local.lb
-  name    = "hygieia-http-redirect"
+  name    = "relay-http-redirect"
   url_map = google_compute_url_map.redirect[0].id
 }
 
 resource "google_compute_global_forwarding_rule" "http" {
   count                 = local.lb
-  name                  = "hygieia-http"
+  name                  = "relay-http"
   load_balancing_scheme = "EXTERNAL_MANAGED"
   ip_address            = google_compute_global_address.edge[0].id
   port_range            = "80"

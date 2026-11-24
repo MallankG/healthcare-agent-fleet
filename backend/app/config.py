@@ -22,7 +22,7 @@ DB_BACKEND = _get("DB_BACKEND", "firestore")  # firestore | memory
 FHIR_BASE_URL = _get("FHIR_BASE_URL")  # empty => in-memory scheduling (dev/test only)
 FHIR_AUTH = _get("FHIR_AUTH", "google")  # google | none | smart
 # How this site codes the service on a Slot (Slot.serviceType.coding.system).
-FHIR_SERVICE_SYSTEM = _get("FHIR_SERVICE_SYSTEM", "https://hygieia.example/fhir/service")
+FHIR_SERVICE_SYSTEM = _get("FHIR_SERVICE_SYSTEM", "https://relay.example/fhir/service")
 SMART_TOKEN_URL = _get("SMART_TOKEN_URL")
 SMART_CLIENT_ID = _get("SMART_CLIENT_ID")
 SMART_KEY_ID = _get("SMART_KEY_ID")

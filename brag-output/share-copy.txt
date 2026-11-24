@@ -1,0 +1,1 @@
+Relay. Care, coordinated: AI agents that run the busywork of a hospital (booking, post-surgery check-ins, restocking) and hand every hard call back to a human. The model proposes; code decides. Music: Sascha Ende, ende.app (CC BY 4.0)

@@ -2,7 +2,7 @@
 
 ## Product
 
-Hygieia is an operations layer for hospitals: a fleet of specialised agents that handle patient access, post-procedure recovery follow-up and supply replenishment, under one security and approval model.
+Relay is an operations layer for hospitals: a fleet of specialised agents that handle patient access, post-procedure recovery follow-up and supply replenishment, under one security and approval model.
 
 **Problem.** Hospital work crosses many systems and teams. Patients wait on hold to book, miss follow-ups after procedures, and deteriorate unnoticed at home. Staff spend time on coordination that needs no clinical judgement.
 
@@ -30,7 +30,7 @@ Hygieia is an operations layer for hospitals: a fleet of specialised agents that
 
 - Diagnosis, triage decisions or treatment advice by an agent.
 - Autonomous spending.
-- Replacing the hospital's record system; Hygieia integrates with it.
+- Replacing the hospital's record system; Relay integrates with it.
 - Handling real patient data before M4's gates are met.
 
 ## Roadmap
