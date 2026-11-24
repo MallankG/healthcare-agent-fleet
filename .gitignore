@@ -13,3 +13,5 @@ next-env.d.ts
 # HyperFrames working files
 brag-output/composition/.hyperframes/
 brag-output/.*.hf-transaction-*/
+brag-output/composition/.thumbnails/
+brag-output/composition/.waveform-cache/
