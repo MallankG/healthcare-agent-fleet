@@ -64,7 +64,21 @@ export function useLoad<T = any>(path: string | null) {
 // Times are shown on the clinic's clock, not the viewer's, so "10:00" means
 // the same thing to the patient and the front desk.
 const SITE_TZ = process.env.NEXT_PUBLIC_SITE_TZ ?? "America/New_York";
+const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleString("en-US", { timeZone: SITE_TZ, ...o });
 export const when = (iso: string) =>
-  new Date(iso).toLocaleString(undefined, {
-    weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: SITE_TZ, timeZoneName: "short",
-  });
+  fmt(iso, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+export const time = (iso: string) => fmt(iso, { hour: "numeric", minute: "2-digit" });
+export const dayKey = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: SITE_TZ });
+export const weekday = (iso: string) => fmt(iso, { weekday: "short" });
+export const dayNum = (iso: string) => fmt(iso, { day: "numeric" });
+export const longDate = (iso: string) => fmt(iso, { weekday: "long", month: "long", day: "numeric" });
+export const ago = (iso: string) => {
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min ago`;
+  if (m < 1440) return `${Math.round(m / 60)} h ago`;
+  return `${Math.round(m / 1440)} d ago`;
+};
+export const initials = (name: string) =>
+  name.replace(/\(.*\)/, "").replace(/^Dr\.\s*/, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+export const label = (s: string) => s.replace(/-/g, " ").replace(/^\w/, (c) => c.toUpperCase());

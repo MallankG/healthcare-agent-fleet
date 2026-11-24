@@ -5,13 +5,20 @@ Every function takes the patient ID resolved from the verified token and an
 `actor` string for the audit log ("patient:<id>" or "agent:<name>/<id>").
 """
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
-from . import audit, clock, events, outreach
+from . import audit, clock, config, events, outreach
 from .db import db
 from .errors import Conflict, NotFound, RuleViolation
 from .fhir import repo
 
 MIN_NOTICE = timedelta(hours=2)
+
+
+def _local(iso: str) -> str:
+    """A slot time on the clinic's clock, for messages people read."""
+    t = clock.parse(iso).astimezone(ZoneInfo(config.SITE_TZ))
+    return f"{t:%A %-d %B} at {t:%-I:%M %p}"
 
 
 def search_slots(service: str | None = None, location: str | None = None) -> list[dict]:
@@ -50,7 +57,7 @@ def book(patient_id: str, slot_id: str, actor: str, version: str | None = None) 
     outreach.send(
         f"booked-{appt['id']}",
         patient_id,
-        f"Your {appt['service']} appointment at {appt['location']} is booked for {appt['start']} (UTC). "
+        f"Your {appt['service']} appointment at {appt['location']} is booked for {_local(appt['start'])}. "
         "You can change or cancel it in the portal.",
     )
     return appt
@@ -97,7 +104,7 @@ def _offer_freed_slot(key: str, slot_id: str) -> None:
     outreach.send(
         f"offer-{key}",
         entry["patient_id"],
-        f"A {slot['service']} appointment has opened at {slot['location']} on {slot['start']}. "
+        f"A {slot['service']} appointment has opened at {slot['location']} on {_local(slot['start'])}. "
         "Open the portal to book it. It is not held for you.",
     )
     db.update("waitlist", entry["id"], lambda e: {**e, "status": "offered"})
