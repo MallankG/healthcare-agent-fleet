@@ -31,26 +31,26 @@ variable "agent_engine_id" {
 }
 
 locals {
-  internal_audience = "hygieia-internal"
+  internal_audience = "relay-internal"
   fhir_base_url     = "https://healthcare.googleapis.com/v1/${google_healthcare_fhir_store.scheduling.id}/fhir"
 }
 
 data "google_project" "this" {}
 
 resource "google_service_account" "frontend" {
-  account_id   = "hygieia-frontend"
-  display_name = "Hygieia frontend (Cloud Run)"
+  account_id   = "relay-frontend"
+  display_name = "Relay frontend (Cloud Run)"
 }
 
 # Pub/Sub push and Cloud Scheduler call the backend as this identity. The
 # backend maps its Google-signed token to the `system` role.
 resource "google_service_account" "invoker" {
-  account_id   = "hygieia-invoker"
-  display_name = "Hygieia internal invoker (Pub/Sub push, Scheduler)"
+  account_id   = "relay-invoker"
+  display_name = "Relay internal invoker (Pub/Sub push, Scheduler)"
 }
 
 resource "google_cloud_run_v2_service" "backend" {
-  name                = "hygieia-backend"
+  name                = "relay-backend"
   location            = var.region
   deletion_protection = true
   # With the load balancer on, refuse traffic that tries to go around it.
@@ -145,7 +145,7 @@ resource "google_secret_manager_secret_iam_member" "backend_reads_gemini_key" {
 }
 
 resource "google_cloud_run_v2_service" "frontend" {
-  name                = "hygieia-frontend"
+  name                = "relay-frontend"
   location            = var.region
   deletion_protection = true
   ingress             = var.enable_load_balancer ? "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER" : "INGRESS_TRAFFIC_ALL"
@@ -232,7 +232,7 @@ resource "google_service_account_iam_member" "pubsub_mints_invoker_tokens" {
 
 resource "google_cloud_scheduler_job" "tick" {
   count            = var.enable_workers ? 1 : 0
-  name             = "hygieia-tick"
+  name             = "relay-tick"
   region           = var.region
   schedule         = var.tick_schedule
   attempt_deadline = "120s"

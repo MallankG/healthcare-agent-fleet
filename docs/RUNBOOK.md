@@ -10,7 +10,7 @@ Prerequisites: a Google Cloud project with billing, Terraform 1.9+, `gcloud` aut
 
 1. Create a state bucket and add a `backend "gcs"` block to `infra/terraform/main.tf`. Local state is acceptable only for a throwaway project.
 2. Build and push the first images by hand (the services cannot be created without an image):
-   - `gcloud artifacts repositories create hygieia --repository-format=docker --location=<region>` (or apply only that resource first)
+   - `gcloud artifacts repositories create relay --repository-format=docker --location=<region>` (or apply only that resource first)
    - `docker build` and `docker push` for `backend/` and `frontend/`
 3. Write a `terraform.tfvars` (it is git-ignored) with `project_id`, `backend_image`, `frontend_image`, `oidc_issuer`, `oidc_audience`, `oidc_jwks_url`, `frontend_origin`, `github_repository`, `alert_email`.
 4. `terraform init && terraform plan`. Read the plan. `terraform apply`.

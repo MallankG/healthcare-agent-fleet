@@ -1,4 +1,4 @@
-# Prompt for the Hygieia demo video
+# Prompt for the Relay demo video
 
 Paste this to Claude Code in this repo to produce the 120-second launch film. It is written for the `/brag` skill with voiceover on; [brag-plan.md](brag-plan.md) beside it holds the full storyboard and script it refers to.
 
@@ -7,7 +7,7 @@ Paste this to Claude Code in this repo to produce the 120-second launch film. It
 ```text
 /brag --voice --duration 120 --tone cinematic --format landscape
 
-Make a 120-second keynote launch film for Hygieia, the app in this repo.
+Make a 120-second keynote launch film for Relay, the app in this repo.
 Follow brag-output/brag-plan.md exactly: it is the approved storyboard,
 voiceover script, timing, music and visual identity. Do not re-plan.
 
@@ -22,7 +22,7 @@ Story: three acts.
    person, a prompt-injection attempt refused, audit rows, fleet toggles,
    and a three-portal montage.
 3. Pitch (96–120s): proof numbers (65 tests, 55 adversarial evals, 50
-   patients/1 slot/1 booking, $0 to run), then "Hygieia · Care, coordinated ·
+   patients/1 slot/1 booking, $0 to run), then "Relay · Care, coordinated ·
    The AI that knows when to call a human."
 
 Rules:

@@ -1,4 +1,4 @@
-# Hygieia (healthcare-agent-fleet)
+# Relay (healthcare-agent-fleet)
 
 **Read [HANDOFF.md](HANDOFF.md) first.** It holds the current state, the plan for
 every remaining milestone, design decisions already made, and what is blocked

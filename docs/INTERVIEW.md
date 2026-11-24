@@ -1,6 +1,6 @@
 # Interview questions about this project
 
-Questions an interviewer is likely to ask about Hygieia, with answers based on what was actually built and tested. Each answer points to the code, so you can open it and explain it line by line. Say "I" only for what you can defend in detail.
+Questions an interviewer is likely to ask about Relay, with answers based on what was actually built and tested. Each answer points to the code, so you can open it and explain it line by line. Say "I" only for what you can defend in detail.
 
 **Be honest about two things if asked:**
 - **Nothing has been deployed.** It runs locally and in CI only.
@@ -12,7 +12,7 @@ Claiming otherwise is the fastest way to lose an interviewer's trust.
 
 ## The 30-second pitch
 
-> Hygieia is a hospital operations system where AI agents handle routine coordination: booking appointments by chat, following up with patients for days after surgery, and reordering supplies. The core idea is that the model only works out what someone wants. Ordinary code decides whether they're allowed and does the action, and anything clinical or financial stops at a human. I built the backend in FastAPI with Google's Agent Development Kit, a Next.js front end with three portals, and Terraform for Google Cloud. It's tested against a real FHIR server and the Firestore emulator, and can run entirely for free locally or on Google Cloud's free tier.
+> Relay is a hospital operations system where AI agents handle routine coordination: booking appointments by chat, following up with patients for days after surgery, and reordering supplies. The core idea is that the model only works out what someone wants. Ordinary code decides whether they're allowed and does the action, and anything clinical or financial stops at a human. I built the backend in FastAPI with Google's Agent Development Kit, a Next.js front end with three portals, and Terraform for Google Cloud. It's tested against a real FHIR server and the Firestore emulator, and can run entirely for free locally or on Google Cloud's free tier.
 
 ---
 

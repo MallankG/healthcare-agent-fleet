@@ -11,7 +11,7 @@ from google.genai import types
 from . import agent, audit, capabilities, guard
 from .errors import NotFound, RuleViolation
 
-APP = "hygieia"
+APP = "relay"
 BLOCKED = "I can't help with that request. I can help you view, book, reschedule or cancel your appointments."
 FAILED = "Sorry, something went wrong on my side. Please try again, or use the appointment pages in the portal."
 

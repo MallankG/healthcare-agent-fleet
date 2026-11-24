@@ -11,7 +11,7 @@ from app import auth, config
 
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 OTHER = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-ISS, AUD, SA = "https://idp.example/hygieia", "hygieia-api", "invoker@proj.iam.gserviceaccount.com"
+ISS, AUD, SA = "https://idp.example/relay", "relay-api", "invoker@proj.iam.gserviceaccount.com"
 
 
 @pytest.fixture(autouse=True)

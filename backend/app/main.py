@@ -27,7 +27,7 @@ _handler.setFormatter(_JsonFormatter())
 logging.basicConfig(level=logging.INFO, handlers=[_handler], force=True)
 logging.getLogger("httpx").setLevel(logging.WARNING)  # request URLs can carry identifiers
 
-app = FastAPI(title="Hygieia", version="0.2.0")
+app = FastAPI(title="Relay", version="0.2.0")
 app.include_router(router)
 if config.CORS_ORIGINS:
     app.add_middleware(

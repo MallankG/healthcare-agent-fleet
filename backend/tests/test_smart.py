@@ -16,7 +16,7 @@ TOKEN_URL = "https://ehr.example/oauth2/token"
 
 def test_fetches_a_token_with_a_signed_assertion_and_reuses_it(monkeypatch):
     monkeypatch.setattr(config, "SMART_TOKEN_URL", TOKEN_URL)
-    monkeypatch.setattr(config, "SMART_CLIENT_ID", "hygieia-client")
+    monkeypatch.setattr(config, "SMART_CLIENT_ID", "relay-client")
     monkeypatch.setattr(config, "SMART_KEY_ID", "key-1")
     monkeypatch.setattr(config, "SMART_PRIVATE_KEY", PEM)
     token_calls, fhir_auth = [], []
@@ -25,7 +25,7 @@ def test_fetches_a_token_with_a_signed_assertion_and_reuses_it(monkeypatch):
         if str(request.url) == TOKEN_URL:
             form = dict(urllib.parse.parse_qsl(request.content.decode()))
             claims = jwt.decode(form["client_assertion"], KEY.public_key(), algorithms=["RS384"], audience=TOKEN_URL)
-            assert claims["iss"] == claims["sub"] == "hygieia-client" and claims["jti"]
+            assert claims["iss"] == claims["sub"] == "relay-client" and claims["jti"]
             assert jwt.get_unverified_header(form["client_assertion"])["kid"] == "key-1"
             assert form["grant_type"] == "client_credentials" and form["client_assertion_type"].endswith("jwt-bearer")
             token_calls.append(1)

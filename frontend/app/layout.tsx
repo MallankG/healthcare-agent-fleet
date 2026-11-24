@@ -7,7 +7,7 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif" });
 
 export const metadata = {
-  title: "Hygieia: care, coordinated",
+  title: "Relay: care, coordinated",
   description: "AI agents that run hospital busywork and hand every hard call back to a human.",
 };
 

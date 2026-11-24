@@ -1,5 +1,5 @@
 {
-  "name": "hygieia-frontend",
+  "name": "relay-frontend",
   "private": true,
   "scripts": {
     "dev": "next dev",

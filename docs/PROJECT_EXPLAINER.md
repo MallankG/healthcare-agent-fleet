@@ -1,10 +1,10 @@
 # Project explainer
 
-A plain-language guide to Hygieia: what it does, the ideas that make it safe, the technology it uses, and what separates it from a system ready for real patients.
+A plain-language guide to Relay: what it does, the ideas that make it safe, the technology it uses, and what separates it from a system ready for real patients.
 
-## 1. What Hygieia is
+## 1. What Relay is
 
-Hospitals do not lack software; they lack coordination between systems. Booking happens by phone, follow-up after surgery depends on someone remembering to call, and stock runs out before anyone notices. Hygieia hands that coordination to a *fleet* of small, specialised agents that share one set of security, approval, audit and monitoring machinery, instead of one chatbot with every permission.
+Hospitals do not lack software; they lack coordination between systems. Booking happens by phone, follow-up after surgery depends on someone remembering to call, and stock runs out before anyone notices. Relay hands that coordination to a *fleet* of small, specialised agents that share one set of security, approval, audit and monitoring machinery, instead of one chatbot with every permission.
 
 It has three audiences, each with its own portal:
 
@@ -69,7 +69,7 @@ A demo proves the idea works once with fake data. Production means it keeps work
 | Approval | Any ops user | Separation of duties: the requester cannot approve their own spend |
 | Operations | One environment | Dev, staging, production; backups; tested restore; on-call |
 
-Hygieia already covers several of these in code (audit, idempotency, evaluations, separation of duties, versioned rules). [READINESS.md](READINESS.md) tracks the rest.
+Relay already covers several of these in code (audit, idempotency, evaluations, separation of duties, versioned rules). [READINESS.md](READINESS.md) tracks the rest.
 
 ### The regulatory part, briefly
 

@@ -46,7 +46,7 @@ export function Shell({ role, tabs, counts = {}, children }: {
   return (
     <div className="app">
       <aside className="side">
-        <a className="logo" href="/"><span className="mark"><Icon name="Logo" size={18} /></span><span>Hygieia</span></a>
+        <a className="logo" href="/"><span className="mark"><Icon name="Logo" size={18} /></span><span>Relay</span></a>
         <nav className="nav" aria-label="Sections">
           {tabs.map((t) => (
             <button key={t} aria-current={t === tab ? "page" : undefined} onClick={() => go(t)}>

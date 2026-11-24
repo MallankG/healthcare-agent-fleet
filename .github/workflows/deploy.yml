@@ -14,7 +14,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
-      REGISTRY: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/hygieia
+      REGISTRY: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/relay
     steps:
       - uses: actions/checkout@v4
       - uses: google-github-actions/auth@v2
@@ -48,7 +48,7 @@ jobs:
           docker push "$REGISTRY/frontend:$GITHUB_SHA"
       - name: Deploy
         run: |
-          gcloud run deploy hygieia-backend --image "$REGISTRY/backend:$GITHUB_SHA" --region "${{ vars.GCP_REGION }}" --quiet
-          gcloud run deploy hygieia-frontend --image "$REGISTRY/frontend:$GITHUB_SHA" --region "${{ vars.GCP_REGION }}" --quiet
+          gcloud run deploy relay-backend --image "$REGISTRY/backend:$GITHUB_SHA" --region "${{ vars.GCP_REGION }}" --quiet
+          gcloud run deploy relay-frontend --image "$REGISTRY/frontend:$GITHUB_SHA" --region "${{ vars.GCP_REGION }}" --quiet
       - name: Smoke test
         run: curl -sf "${{ vars.BACKEND_URL }}/healthz"

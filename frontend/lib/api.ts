@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-const KEY = "hygieia.session";
+const KEY = "relay.session";
 
 export type Session = { token: string; sub: string; role: "patient" | "clinician" | "ops"; name: string };
 

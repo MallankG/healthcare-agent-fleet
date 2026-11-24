@@ -1,6 +1,6 @@
 # Architecture
 
-Target architecture for Hygieia, with what exists today marked. Background and vocabulary are in [PROJECT_EXPLAINER.md](PROJECT_EXPLAINER.md); requirements are in [prd/](prd/).
+Target architecture for Relay, with what exists today marked. Background and vocabulary are in [PROJECT_EXPLAINER.md](PROJECT_EXPLAINER.md); requirements are in [prd/](prd/).
 
 ## Principles
 

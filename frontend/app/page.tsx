@@ -22,7 +22,7 @@ export default function Landing() {
   return (
     <div className="landing">
       <nav>
-        <span className="logo" style={{ padding: 0 }}><span className="mark"><Icon name="Logo" size={18} /></span>Hygieia</span>
+        <span className="logo" style={{ padding: 0 }}><span className="mark"><Icon name="Logo" size={18} /></span>Relay</span>
         <span className="badge brand"><Icon name="Shield" size={14} /> Synthetic demo</span>
       </nav>
 
