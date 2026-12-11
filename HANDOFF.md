@@ -29,7 +29,7 @@ Legend: **done** = built and passing automated tests. **unverified** = code exis
 
 Per-requirement state is in the PRD tables ([01](docs/prd/01-patient-access.md), [02](docs/prd/02-recovery-episodes.md), [03](docs/prd/03-supply-replenishment.md), [04](docs/prd/04-fleet-platform.md)). What each part was actually verified against is in [docs/READINESS.md](docs/READINESS.md).
 
-Test count at last update: 74 passing, 14 skipped locally (the skipped ones are integration tests that run in CI against HAPI FHIR and the Firestore emulator).
+Test count at last update: 75 passing, 14 skipped locally (the skipped ones are integration tests that run in CI against HAPI FHIR and the Firestore emulator).
 
 ## Cost constraint (owner, 2026-11-17)
 
@@ -54,6 +54,25 @@ The backend is complete for everything that does not need a cloud project, a mod
 3. **Content security policy** header in `frontend/next.config.ts`.
 4. **Visit-type booking rules (PA-11, rest):** needs an owner decision on what visit types exist and what each restricts.
 5. **Stock usage trend (SR-9):** needs consumption data, which nothing records yet (stock only changes on receipt).
+
+## Demo data
+
+`backend/app/demo.py` loads a believable two weeks of activity by running the real app code, so audit entries, messages and escalations are genuine side effects. `docker compose up` loads it automatically. The in-memory dev server loads it with `DEMO_DATA=true`, which `.claude/launch.json` sets. It loads only once: a marker document guards it.
+
+Who to sign in as for each demo moment:
+
+| Sign in as | What you will see |
+| --- | --- |
+| Alice (patient) | Cardiology and orthopedics booked (orthopedics after a referral), knee plan with 4 check-ins answered and none missed, messages |
+| Dev (patient) / Dr. Kim | Pain jumped to 9 with fever last night: escalation waiting in Dr. Kim's queue, with Dev's note |
+| Emeka (patient) / Dr. Nair | Answered day 1 then went quiet: missed-check-in escalation for Dr. Nair |
+| Goran (patient) / Dr. Osei | A fever on day 3 escalated and Dr. Osei already acknowledged it |
+| Carol (patient) | Finished a 10-day hip plan, physiotherapy booked |
+| Bob (patient) | Dermatology appointment that was moved to a later day |
+| Hana (patient) | On the cardiology waitlist, told a slot opened when Kofi cancelled |
+| Lee or Mora (ops) | Gloves order received (stock 540); IV sets ($5,600) waiting for a second approver; N95 masks drafted by the system; gauze rejected; 90 audit entries |
+
+Check it on any backend: `API=<backend url> python3 scripts/demo_check.py` (16 checks). `scripts/smoke.sh` uses people and stock the demo leaves alone, so it passes with or without demo data.
 
 ## API map (for frontend work)
 
@@ -122,6 +141,7 @@ Follow these unless there is a concrete reason not to; record any change here.
 Newest first. One line per working session: what changed, what is next.
 
 - 2026-11-17 (session 2): Built the code for M1 to M5 on `build/milestones`: storage seams verified against HAPI and the Firestore emulator, OIDC, audit, tracing, episodes, supply, chat with scripted-model tests, three portals, Model Armor client, SMART auth, 55-case evaluation suite, Terraform for the full runtime, CI integration and image jobs, deploy workflow, and the readiness, security, runbook and integration docs. Next: the numbered list above, or deployment once the owner provides a project.
+- 2026-12-10 (session 8, Opus): demo data (`app/demo.py`), larger seed (care teams for all 12 patients, 3 recovery plans, 8 stock items), `scripts/demo_check.py`, configurable compose ports. Verified on the in-memory store, and on the FHIR server plus Firestore emulator via compose (demo check, smoke test, 14 integration tests, restart is idempotent). 75 backend tests.
 - 2026-12-10 (session 7, Opus): finished the backend: referral rule, pre-visit reminders, recovery timeline and adherence, chat sessions stored in the database, striped Firestore locks, document delete, audit export in Terraform, Dependabot, compose smoke test in CI (`scripts/smoke.sh`). 74 backend tests. Next: frontend for these features.
 - 2026-11-24 (session 6, Opus): UI redesign, then renamed to **Relay** with a vivid dark-first palette (branch `ui/redesign`). 120-second narrated launch film rendered to `brag-output/brag.mp4` (HyperFrames project in `brag-output/composition/`, plan in `brag-plan.md`, brief, share copy). Dev servers on 8100/3100. Next: merge the PR for `ui/redesign`.
 - 2026-11-17 (session 5, Opus): `WORKERS_ENABLED` / `enable_workers` flag, off by default; zero-budget summary at the top of [docs/COSTS.md](docs/COSTS.md). On branch `build/workers-flag`, not yet merged. Discussed Vercel: possible via Vercel Services, but data, scheduling and chat sessions need changes (see COSTS.md option 3). Not started; waiting on the owner.

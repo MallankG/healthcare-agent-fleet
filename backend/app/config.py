@@ -35,6 +35,8 @@ SITE_TZ = _get("SITE_TZ", "America/New_York")  # the clinic's timezone; slot tim
 # Background work (recovery steps, reminders, overdue reviews, stock checks).
 # Off by default so nothing runs, or costs, until someone turns it on.
 WORKERS_ENABLED = _get("WORKERS_ENABLED", "false") == "true"
+# Load the demo story (app/demo.py) into the in-memory stores at startup. Dev only.
+DEMO_DATA = _get("DEMO_DATA", "false") == "true"
 # Local stacks have no Cloud Scheduler: run the background tick in-process every N seconds.
 DEV_TICK_SECONDS = int(_get("DEV_TICK_SECONDS", "0"))
 RATE_LIMIT_PER_MIN = int(_get("RATE_LIMIT_PER_MIN", "120"))  # per signed-in user, all routes
@@ -61,5 +63,7 @@ if FHIR_BASE_URL and FHIR_AUTH not in ("google", "none", "smart"):
     raise RuntimeError(f"unknown FHIR_AUTH {FHIR_AUTH!r}")
 if FHIR_BASE_URL and FHIR_AUTH == "smart" and not (SMART_TOKEN_URL and SMART_CLIENT_ID and SMART_PRIVATE_KEY):
     raise RuntimeError("FHIR_AUTH=smart needs SMART_TOKEN_URL, SMART_CLIENT_ID and SMART_PRIVATE_KEY")
+if DEMO_DATA and AUTH_MODE != "dev":
+    raise RuntimeError("DEMO_DATA is for local development (AUTH_MODE=dev) only")
 if DEV_TICK_SECONDS and AUTH_MODE != "dev":
     raise RuntimeError("DEV_TICK_SECONDS is for local development (AUTH_MODE=dev) only")

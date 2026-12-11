@@ -35,6 +35,12 @@ CARE_TEAMS = {
     "pat-dev": ["prac-kim"],
     "pat-emeka": ["prac-nair"],
     "pat-fatima": ["prac-chen"],
+    "pat-goran": ["prac-osei", "prac-ruiz"],
+    "pat-hana": ["prac-haddad"],
+    "pat-ines": ["prac-nair"],
+    "pat-jun": ["prac-chen"],
+    "pat-kofi": ["prac-kim", "prac-haddad"],
+    "pat-lena": ["prac-ruiz"],
 }
 PLANS = {
     "knee-replacement": {
@@ -48,13 +54,41 @@ PLANS = {
             {"field": "pain", "op": ">=", "value": 8, "reason": "pain score 8 or higher"},
             {"field": "fever", "op": "==", "value": True, "reason": "fever reported"},
         ],
-    }
+    },
+    "hip-replacement": {
+        "name": "Hip replacement follow-up",
+        "version": 1,
+        "approved_by": None,  # SYNTHETIC: not clinically reviewed.
+        "interval_hours": 24,
+        "checkins": 10,
+        "max_misses": 2,
+        "rules": [
+            {"field": "pain", "op": ">=", "value": 8, "reason": "pain score 8 or higher"},
+            {"field": "fever", "op": "==", "value": True, "reason": "fever reported"},
+        ],
+    },
+    "cardiac-stent": {
+        "name": "Cardiac stent recovery",
+        "version": 1,
+        "approved_by": None,  # SYNTHETIC: not clinically reviewed.
+        "interval_hours": 24,
+        "checkins": 5,
+        "max_misses": 2,
+        "rules": [
+            {"field": "pain", "op": ">=", "value": 7, "reason": "pain score 7 or higher"},
+            {"field": "fever", "op": "==", "value": True, "reason": "fever reported"},
+        ],
+    },
 }
 STOCK = {
     "gloves-m": {"on_hand": 40, "on_order": 0, "reorder_point": 100, "reorder_qty": 500, "max_unit_price": 0.20},
     "saline-1l": {"on_hand": 300, "on_order": 0, "reorder_point": 100, "reorder_qty": 200, "max_unit_price": 3.00},
     "syringe-5ml": {"on_hand": 900, "on_order": 0, "reorder_point": 400, "reorder_qty": 1000, "max_unit_price": 0.50},
     "iv-set": {"on_hand": 20, "on_order": 0, "reorder_point": 60, "reorder_qty": 400, "max_unit_price": 15.00},
+    "masks-n95": {"on_hand": 150, "on_order": 0, "reorder_point": 300, "reorder_qty": 1000, "max_unit_price": 1.20},
+    "gauze-4x4": {"on_hand": 90, "on_order": 0, "reorder_point": 200, "reorder_qty": 600, "max_unit_price": 0.15},
+    "alcohol-swab": {"on_hand": 2400, "on_order": 0, "reorder_point": 1000, "reorder_qty": 3000, "max_unit_price": 0.03},
+    "wound-dressing": {"on_hand": 140, "on_order": 0, "reorder_point": 80, "reorder_qty": 200, "max_unit_price": 2.50},
 }
 
 

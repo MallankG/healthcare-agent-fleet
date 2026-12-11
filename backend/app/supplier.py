@@ -4,7 +4,8 @@ Anything a supplier returns is untrusted data. `note` is free text and is only
 ever stored and shown; prices are checked against our own limits.
 """
 
-CATALOG = {"gloves-m": 0.12, "saline-1l": 2.40, "syringe-5ml": 0.35, "iv-set": 14.00}
+CATALOG = {"gloves-m": 0.12, "saline-1l": 2.40, "syringe-5ml": 0.35, "iv-set": 14.00, "masks-n95": 0.95,
+           "gauze-4x4": 0.11, "alcohol-swab": 0.02, "wound-dressing": 2.10}
 orders: dict[str, dict] = {}  # keyed by idempotency key
 quote_note = "Standard terms apply."  # tests overwrite this with hostile text
 

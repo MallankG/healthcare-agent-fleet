@@ -50,6 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose up -d --build fhir firestore backend
+      - run: python3 scripts/demo_check.py
       - run: ./scripts/smoke.sh
       - if: failure()
         run: docker compose logs backend | tail -100
