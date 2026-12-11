@@ -55,6 +55,7 @@ flowchart TB
 | Event bus | Inline (dev/test) or Pub/Sub with push delivery | `events.py` | Built; Pub/Sub path unverified |
 | Recovery | Episodes, check-ins, rule evaluation, escalation | `recovery.py` | Built, tested |
 | Supply | Stock checks, quotes, draft orders, transmit | `supply.py`, `supplier.py` | Built against a synthetic supplier |
+| Chat sessions | Conversation history stored per patient in the document store, so chat survives restarts and works across instances | `sessions.py` | Built, tested |
 | Agent | Patient Access agent and chat runner | `agent.py`, `chat.py`, `managed.py` | Built; tested with a scripted model only |
 | Guardrails | Model Armor screening, fail closed | `guard.py`, `model_armor.py` | Built; unverified against the live service |
 | Audit and tracing | Append-only audit entries; trace ID on every log line | `audit.py`, `trace.py` | Built, tested |

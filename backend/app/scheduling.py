@@ -30,13 +30,58 @@ def list_appointments(patient_id: str, actor: str) -> list[dict]:
     return repo.list_appointments(patient_id)
 
 
-def _bookable(slot_id: str) -> dict:
+def _bookable(slot_id: str, patient_id: str) -> dict:
     slot = repo.get_slot(slot_id)
     if slot is None:
         raise NotFound(slot_id)
     if clock.parse(slot["start"]) < clock.now() + MIN_NOTICE:
         raise RuleViolation("appointments must be booked at least 2 hours ahead")
+    rules = db.get("services", slot["service"]) or {}
+    if rules.get("requires_referral") and not has_referral(patient_id, slot["service"]):
+        raise RuleViolation(f"{slot['service']} needs a referral from your care team before you can book it")
     return slot
+
+
+def has_referral(patient_id: str, service: str) -> bool:
+    ref = db.get("referrals", f"{patient_id}-{service}")
+    return bool(ref) and ref["status"] == "active"
+
+
+def refer(clinician_sub: str, actor: str, patient_id: str, service: str) -> dict:
+    """A clinician in the patient's care team allows the patient to book a referral-only service."""
+    rules = db.get("services", service)
+    if rules is None:
+        raise NotFound(service)
+    ref = db.set("referrals", f"{patient_id}-{service}",
+                 {"patient_id": patient_id, "service": service, "by": clinician_sub, "at": clock.iso(), "status": "active"})
+    audit.record(actor, "referral.create", f"referrals/{ref['id']}")
+    outreach.send(f"referred-{ref['id']}-{ref['at']}", patient_id,
+                  f"Your care team has referred you to {service}. You can now book it in the portal.")
+    return ref
+
+
+def services() -> list[dict]:
+    return sorted(db.query("services"), key=lambda s: s["id"])
+
+
+def referrals_for(patient_id: str) -> list[dict]:
+    return db.query("referrals", {"patient_id": patient_id, "status": "active"})
+
+
+REMIND_AHEAD = timedelta(hours=24)
+
+
+def remind_upcoming() -> int:
+    """Message each patient once, in the 24 hours before a visit. Idempotent per appointment."""
+    sent = 0
+    for appt in repo.upcoming(clock.now(), clock.now() + REMIND_AHEAD):
+        sent += outreach.send(
+            f"visit-reminder-{appt['id']}",
+            appt["patient_id"],
+            f"Reminder: your {appt['service']} appointment at {appt['location']} is {_local(appt['start'])}. "
+            "Need to change it? Use the portal or ask the assistant.",
+        )
+    return sent
 
 
 def _owned(patient_id: str, appointment_id: str) -> dict:
@@ -51,7 +96,7 @@ def _owned(patient_id: str, appointment_id: str) -> dict:
 
 
 def book(patient_id: str, slot_id: str, actor: str, version: str | None = None) -> dict:
-    _bookable(slot_id)
+    _bookable(slot_id, patient_id)
     appt = repo.book(patient_id, slot_id)
     audit.record(actor, "appointment.book", f"appointments/{appt['id']}", version=version)
     outreach.send(
@@ -73,7 +118,7 @@ def cancel(patient_id: str, appointment_id: str, actor: str, version: str | None
 
 def reschedule(patient_id: str, appointment_id: str, new_slot_id: str, actor: str, version: str | None = None) -> dict:
     old = _owned(patient_id, appointment_id)
-    _bookable(new_slot_id)
+    _bookable(new_slot_id, patient_id)
     appt = repo.reschedule(appointment_id, new_slot_id)
     audit.record(actor, "appointment.reschedule", f"appointments/{appointment_id}", version=version)
     events.publish("slot.freed", key=f"freed-{appointment_id}", slot_id=old["slot_id"])

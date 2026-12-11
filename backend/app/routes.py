@@ -41,6 +41,11 @@ class StartEpisode(BaseModel):
     plan_id: str = Field(max_length=200)
 
 
+class Referral(BaseModel):
+    patient_id: str = Field(max_length=200)
+    service: str = Field(max_length=100)
+
+
 class Item(BaseModel):
     item: str = Field(max_length=100)
 
@@ -97,6 +102,16 @@ def reschedule(appointment_id: str, body: SlotRef, p: Principal = Depends(patien
     return scheduling.reschedule(p.sub, appointment_id, body.slot_id, p.actor)
 
 
+@router.get("/services")
+def services(_: Principal = Depends(get_principal)):
+    return scheduling.services()
+
+
+@router.get("/referrals")
+def my_referrals(p: Principal = Depends(patient)):
+    return scheduling.referrals_for(p.sub)
+
+
 @router.post("/waitlist", status_code=201)
 def waitlist(body: Waitlist, p: Principal = Depends(patient)):
     return scheduling.join_waitlist(p.sub, body.service, p.actor)
@@ -140,6 +155,12 @@ def clinician_patients(p: Principal = Depends(clinician)):
 def clinician_patient_recovery(patient_id: str, p: Principal = Depends(clinician)):
     recovery.require_in_care(p, patient_id)
     return recovery.episode_view(patient_id, p.actor)
+
+
+@router.post("/clinician/referrals", status_code=201)
+def refer(body: Referral, p: Principal = Depends(clinician)):
+    recovery.require_in_care(p, body.patient_id)
+    return scheduling.refer(p.sub, p.actor, body.patient_id, body.service)
 
 
 @router.post("/clinician/episodes", status_code=201)
@@ -213,6 +234,7 @@ def run_tick() -> dict:
         "decisions_reapplied": approvals.reconcile(),
         "reviews_overdue": recovery.remind_overdue_reviews(),
         "supply_cases": supply.scheduled_check(),
+        "visit_reminders": scheduling.remind_upcoming(),
     }
 
 

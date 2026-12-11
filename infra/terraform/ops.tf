@@ -196,3 +196,47 @@ resource "google_billing_budget" "guard" {
     monitoring_notification_channels = [google_monitoring_notification_channel.email.id]
   }
 }
+
+# --- audit export -------------------------------------------------------------
+# Copies every audit line the backend logs into a bucket that objects cannot be
+# deleted from before the retention period ends. Storage is inside the 5 GB free
+# allowance in us-central1/us-east1/us-west1.
+
+variable "audit_retention_days" {
+  type    = number
+  default = 365
+}
+variable "lock_audit_retention" {
+  type        = bool
+  default     = false
+  description = "Permanently lock the retention policy. IRREVERSIBLE: the bucket then cannot be deleted until every object has aged out. Turn on only for real data."
+}
+
+resource "google_storage_bucket" "audit" {
+  name                        = "${var.project_id}-relay-audit"
+  location                    = var.region
+  storage_class               = "STANDARD"
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+  force_destroy               = false
+
+  retention_policy {
+    retention_period = var.audit_retention_days * 86400
+    is_locked        = var.lock_audit_retention
+  }
+}
+
+resource "google_logging_project_sink" "audit" {
+  name                   = "relay-audit-export"
+  destination            = "storage.googleapis.com/${google_storage_bucket.audit.name}"
+  filter                 = "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"${google_cloud_run_v2_service.backend.name}\" AND jsonPayload.logger=\"audit\""
+  unique_writer_identity = true
+}
+
+resource "google_storage_bucket_iam_member" "audit_sink_writer" {
+  bucket = google_storage_bucket.audit.name
+  role   = "roles/storage.objectCreator"
+  member = google_logging_project_sink.audit.writer_identity
+}
+
+output "audit_bucket" { value = google_storage_bucket.audit.name }

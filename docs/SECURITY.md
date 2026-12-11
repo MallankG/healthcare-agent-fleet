@@ -41,7 +41,7 @@ What is being protected, from whom, and which control answers each threat. A con
 | T15 | Malicious content reaching or leaving the model | Model Armor on input and output, failing closed | Built; unverified against the live service |
 | T16 | Stolen deploy credentials | No stored keys: GitHub deploys through workload identity federation limited to this repository's `main` | In Terraform; unapplied |
 | T17 | A compromised agent calls arbitrary external services | Egress gateway with an allowlist | **Not built** |
-| T18 | Audit log tampering by someone with database access | Append-only export to locked storage | **Not built**: entries are in the ordinary document store |
+| T18 | Audit log tampering by someone with database access | Audit lines exported by a log sink to a bucket with a retention policy, lockable so nothing can be deleted early | In Terraform, unapplied; the lock is off by default because it is irreversible |
 | T19 | Browser token theft via injected script | Token in `sessionStorage`, never in a cookie; React escapes output; no third-party scripts | Design only; no content security policy header yet |
 
 ## Known weaknesses
@@ -49,7 +49,7 @@ What is being protected, from whom, and which control answers each threat. A con
 Stated plainly so nobody assumes otherwise:
 
 - The portal's sign-in is a development user picker. It must not be exposed with real data. The backend refuses to start in dev mode without an explicit `AUTH_MODE=dev`.
-- T17 and T18 are open.
+- T17 is open. T18 is written but unapplied, and its retention lock is off by default.
 - Application rate limits are per instance. The limit that holds across instances is the optional (paid, unapplied) edge layer.
 - There is no content security policy, and no automated dependency or secret scanning in CI.
 - Care-team membership is seeded test data. In production it must come from the hospital's system of record, and getting it wrong is a privacy breach.

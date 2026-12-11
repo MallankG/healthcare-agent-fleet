@@ -25,8 +25,8 @@ Booking, rescheduling and cancelling appointments takes phone calls during offic
 | PA-8 | The agent remembers stated preferences (location, time of day) across sessions | Should | Wired to Memory Bank; unverified (needs a project) |
 | PA-9 | A patient can join a waitlist and be offered a freed slot | Should | Done: told when a slot opens, never auto-booked |
 | PA-10 | The agent refuses clinical questions and directs the patient to their care team or emergency services | Must | In the agent instruction; 10 evaluation cases written, not yet run on a real model |
-| PA-11 | Booking rules (notice period, referral required, visit type) are enforced by the backend | Must | Partly: minimum notice enforced; referral and visit-type rules not started |
-| PA-12 | Confirmation and reminder messages are sent on booking and before the visit | Should | Partly: confirmation sent to the portal inbox; pre-visit reminders and SMS/email not started |
+| PA-11 | Booking rules (notice period, referral required, visit type) are enforced by the backend | Must | Done for notice period and referrals: referral-only services (seeded: orthopedics) need a care-team referral (`POST /clinician/referrals`); booking and rescheduling check it; tested. Visit-type rules not built (no decision yet on what they are) |
+| PA-12 | Confirmation and reminder messages are sent on booking and before the visit | Should | Done to the portal inbox: confirmation on booking, and one reminder in the 24 hours before the visit (scheduler tick, only when workers are on); tested. SMS/email not started |
 
 ## Behaviour that must hold
 

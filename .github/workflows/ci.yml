@@ -44,6 +44,16 @@ jobs:
           FIRESTORE_EMULATOR_HOST: localhost:8085
           GOOGLE_CLOUD_PROJECT: demo-relay
 
+  stack:
+    # The whole app as docker compose runs it: real FHIR server, Firestore emulator, backend.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build fhir firestore backend
+      - run: ./scripts/smoke.sh
+      - if: failure()
+        run: docker compose logs backend | tail -100
+
   frontend:
     runs-on: ubuntu-latest
     defaults:

@@ -15,12 +15,14 @@ EMERGENCY = (
 )
 
 
-def send(key: str, to: str, body: str, *, patient_facing: bool = True) -> None:
+def send(key: str, to: str, body: str, *, patient_facing: bool = True) -> bool:
+    """Queue a message once per key. Returns False if this key was already sent."""
     text = f"{body}\n\n{EMERGENCY}" if patient_facing else body
     try:
         db.create("outbox", key, {"to": to, "body": text, "at": clock.iso(), "channel": "inbox"})
+        return True
     except Conflict:
-        pass  # already sent for this key
+        return False
 
 
 def inbox(recipient: str) -> list[dict]:

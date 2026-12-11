@@ -34,6 +34,13 @@ def test_create_get_set(store):
     assert store.set("things", "a", {"n": 3})["n"] == 3
 
 
+def test_delete(store):
+    store.create("things", "a", {"n": 1})
+    store.delete("things", "a")
+    store.delete("things", "missing")  # deleting nothing is fine
+    assert store.get("things", "a") is None
+
+
 def test_returned_documents_are_copies(store):
     store.create("things", "a", {"tags": ["x"]})
     store.get("things", "a")["tags"].append("mutated")

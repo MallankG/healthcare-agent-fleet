@@ -97,3 +97,14 @@ def test_reschedule_is_atomic(repo):
     assert moved["slot_id"] == b["id"] and moved["patient_id"] == "pat-carol"
     assert repo.get_appointment(appt["id"])["status"] == "cancelled" and repo.get_slot(a["id"])["status"] == "free"
     repo.cancel(moved["id"])
+
+
+def test_upcoming_lists_booked_appointments_in_a_window(repo):
+    slot = free(repo, service="cardiology")[0]
+    appt = repo.book("pat-dev", slot["id"])
+    start = datetime.fromisoformat(slot["start"])
+    inside = repo.upcoming(start - timedelta(hours=1), start + timedelta(hours=1))
+    assert appt["id"] in [a["id"] for a in inside]
+    assert appt["id"] not in [a["id"] for a in repo.upcoming(start + timedelta(hours=1), start + timedelta(hours=3))]
+    repo.cancel(appt["id"])
+    assert appt["id"] not in [a["id"] for a in repo.upcoming(start - timedelta(hours=1), start + timedelta(hours=1))]

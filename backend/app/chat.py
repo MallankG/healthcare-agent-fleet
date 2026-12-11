@@ -5,10 +5,10 @@ call stalls other chats on this instance. Make the scheduling repository async
 (or run tools in a thread) before chat sees real concurrency.
 """
 from google.adk.runners import Runner
-from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
 from . import agent, audit, capabilities, guard
+from .sessions import StoredSessionService
 from .errors import NotFound, RuleViolation
 
 APP = "relay"
@@ -21,12 +21,12 @@ _runner: Runner | None = None
 def configure(model=None, session_service=None, memory_service=None, extra_tools=None) -> None:
     """Build the runner. Called lazily with defaults; tests call it with a scripted model."""
     global _runner
-    # ponytail: in-memory sessions are lost on restart and not shared between
-    # instances. Use VertexAiSessionService (see managed.py) once deployed.
+    # Default: sessions in our own store (free; survives restarts and scale-out).
+    # managed.py swaps in Vertex AI Agent Engine sessions when AGENT_ENGINE_ID is set.
     _runner = Runner(
         app_name=APP,
         agent=agent.build(model, extra_tools),
-        session_service=session_service or InMemorySessionService(),
+        session_service=session_service or StoredSessionService(),
         memory_service=memory_service,
     )
 

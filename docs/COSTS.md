@@ -89,6 +89,7 @@ GOOGLE_API_KEY=your-key docker compose up --build
 | Cloud Run | Backend and frontend | 2 million requests, 180,000 vCPU-seconds, 360,000 GB-seconds a month | Scales to zero, bills only while handling requests, 512 MB, at most 2 instances each |
 | Firestore | Operational state, audit | 1 GiB stored; 50,000 reads, 20,000 writes, 20,000 deletes a day | Point-in-time recovery off (it is billed) |
 | Cloud Healthcare API | FHIR store for scheduling | 1 GiB structured storage; first 25,000 requests a month | Nothing to change; watch the request count (below) |
+| Cloud Storage | Audit export bucket | 5 GB a month in us-central1, us-east1 or us-west1 | Bucket in `var.region` (default us-central1); audit lines are small |
 | Pub/Sub | Workflow events | 10 GiB of messages a month | — |
 | Cloud Scheduler | Background tick | 3 jobs per billing account | None while `enable_workers` is false; otherwise one job, every 15 minutes |
 | Secret Manager | Gemini API key | 6 active secret versions, 10,000 accesses a month | One secret, one version |

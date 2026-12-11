@@ -30,8 +30,8 @@ A **recovery episode** starts at discharge and runs for a defined period (days t
 | RE-9 | Every step is idempotent: a redelivered message never sends a duplicate outreach or review | Must | Done, tested with redelivery and a mid-step crash |
 | RE-10 | Escalations are routed to the patient's care team, not to all clinicians | Must | Done, tested |
 | RE-11 | Unacknowledged escalations re-notify and then page a fallback after a set time | Must | Done: hourly re-notification, on-call after three; tested |
-| RE-12 | The patient sees their recovery timeline and next step in the portal | Should | Partly: check-in history shown; no forward timeline |
-| RE-13 | Adherence (check-ins answered, tasks done) is tracked per episode | Should | Partly: missed check-ins counted per episode; no adherence report |
+| RE-12 | The patient sees their recovery timeline and next step in the portal | Should | Backend done: every episode returns a day-by-day timeline (answered, missed, due, upcoming) and the next step; tested. Portal view still to build |
+| RE-13 | Adherence (check-ins answered, tasks done) is tracked per episode | Should | Backend done: answered, missed, rate, escalations, last check-in and next step per episode, on patient, clinician-list and clinician-detail responses; tested. Portal view still to build |
 
 ## Behaviour that must hold
 
