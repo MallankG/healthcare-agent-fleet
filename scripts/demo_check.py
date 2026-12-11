@@ -7,6 +7,7 @@ FHIR server and Firestore emulator). Standard library only.
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -35,6 +36,17 @@ def check(label, ok, detail=""):
 def booked(sub):
     return [a for a in call("/appointments", tok(sub)) if a["status"] == "booked"]
 
+
+# Wait for the backend (and the demo load that runs before it serves) to be ready.
+for _ in range(100):
+    try:
+        if call("/healthz") == {"ok": True}:
+            break
+    except (urllib.error.URLError, ConnectionError, OSError):
+        pass
+    time.sleep(3)
+else:
+    sys.exit(f"backend at {API} never became healthy")
 
 # Patients
 alice = tok("pat-alice")
