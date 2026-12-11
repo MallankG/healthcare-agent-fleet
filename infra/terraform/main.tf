@@ -42,6 +42,7 @@ resource "google_project_service" "apis" {
     "logging.googleapis.com",
     "generativelanguage.googleapis.com",
     "billingbudgets.googleapis.com",
+    "storage.googleapis.com",
   ])
   service            = each.value
   disable_on_destroy = false

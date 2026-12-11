@@ -279,7 +279,7 @@ Answer truthfully. If you used an AI coding assistant, say so, and show that you
 
 | Fact | Value |
 | --- | --- |
-| Automated tests | 64 passing locally, plus 12 integration tests run in CI against real servers |
+| Automated tests | 74 backend tests passing locally, plus 14 integration tests and an 18-step full-stack smoke test run in CI against real servers |
 | Agent evaluation cases | 55, of which 10 clinical and 12 injection |
 | Concurrent booking tests | 50-way in memory, 12-way against a real FHIR server: exactly one succeeds |
 | Recovery plan test | 7 simulated days, completed in milliseconds |

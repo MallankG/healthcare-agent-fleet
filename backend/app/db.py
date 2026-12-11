@@ -41,6 +41,10 @@ class MemoryDB:
             self._data[coll][id] = copy.deepcopy(fn(doc))
             return self.get(coll, id)
 
+    def delete(self, coll: str, id: str) -> None:
+        with self._lock:
+            self._data[coll].pop(id, None)
+
     def query(self, coll: str, where: dict | None = None, contains: tuple[str, str] | None = None) -> list[dict]:
         with self._lock:
             out = []
@@ -66,9 +70,9 @@ class FirestoreDB:
         # Transactions on one hot document thrash when many threads in this
         # process contend (each waits on the others' locks until they time
         # out). Queue them locally; Firestore still arbitrates between instances.
-        # ponytail: one lock for all documents. Use a lock per document if
-        # update throughput on a single instance ever matters.
-        self._local = threading.Lock()
+        # ponytail: 64 striped locks, so writes to different documents rarely wait on
+        # each other; same-document writers still queue. Raise the count if hot.
+        self._locks = [threading.Lock() for _ in range(64)]
 
     @staticmethod
     def _retry(op: Callable[[], dict]) -> dict:
@@ -121,8 +125,11 @@ class FirestoreDB:
             txn.set(ref, new)
             return new
 
-        with self._local:
+        with self._locks[hash((coll, id)) % len(self._locks)]:
             return self._retry(lambda: run(self._client.transaction()))
+
+    def delete(self, coll: str, id: str) -> None:
+        self._retry(lambda: self._ref(coll, id).delete())
 
     def query(self, coll: str, where: dict | None = None, contains: tuple[str, str] | None = None) -> list[dict]:
         from google.cloud.firestore_v1.base_query import FieldFilter

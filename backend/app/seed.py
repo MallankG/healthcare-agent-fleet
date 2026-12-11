@@ -82,7 +82,19 @@ def slots(start: datetime, days: int = 7) -> list[dict]:
     return out
 
 
+# Booking rules per service. Referral-only services need a clinician referral first.
+SERVICES = {
+    "cardiology": {"requires_referral": False},
+    "orthopedics": {"requires_referral": True},
+    "physiotherapy": {"requires_referral": False},
+    "dermatology": {"requires_referral": False},
+    "general-medicine": {"requires_referral": False},
+}
+
+
 def documents() -> None:
+    for service, rules in SERVICES.items():
+        db.set("services", service, rules)
     for pid, clinicians in CARE_TEAMS.items():
         db.set("care_teams", pid, {"clinicians": clinicians})
     for plan_id, plan in PLANS.items():

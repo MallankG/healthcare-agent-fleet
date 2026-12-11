@@ -57,6 +57,15 @@ class MemoryScheduling:
                 key=lambda a: a["start"],
             )
 
+    def upcoming(self, after: datetime, before: datetime) -> list[dict]:
+        """Booked appointments starting in [after, before), every patient."""
+        with self._lock:
+            return sorted(
+                (dict(a) for a in self._appts.values()
+                 if a["status"] == "booked" and after <= clock.parse(a["start"]) < before),
+                key=lambda a: a["start"],
+            )
+
     def _claim(self, slot_id: str) -> dict:
         slot = self._slots.get(slot_id)
         if slot is None:
@@ -268,6 +277,17 @@ class FhirScheduling:
         r.raise_for_status()
         appts = [self._appt(e["resource"]) for e in r.json().get("entry", [])]
         return sorted(appts, key=lambda a: a["start"])
+
+    def upcoming(self, after: datetime, before: datetime) -> list[dict]:
+        r = self._http.get(
+            "Appointment",
+            params=[("status", "booked"), ("date", f"ge{after.isoformat(timespec='seconds')}"),
+                    ("date", f"lt{before.isoformat(timespec='seconds')}"), ("_count", "200")],
+            headers={"Cache-Control": "no-cache"},
+        )
+        r.raise_for_status()
+        # ponytail: one page (200). Page through `next` links if a site books more than that per day.
+        return sorted((self._appt(e["resource"]) for e in r.json().get("entry", [])), key=lambda a: a["start"])
 
     def book(self, patient_id: str, slot_id: str) -> dict:
         slot, sched = self._free_slot(slot_id)

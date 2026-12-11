@@ -29,7 +29,7 @@ Legend: **done** = built and passing automated tests. **unverified** = code exis
 
 Per-requirement state is in the PRD tables ([01](docs/prd/01-patient-access.md), [02](docs/prd/02-recovery-episodes.md), [03](docs/prd/03-supply-replenishment.md), [04](docs/prd/04-fleet-platform.md)). What each part was actually verified against is in [docs/READINESS.md](docs/READINESS.md).
 
-Test count at last update: 58 passing, 12 skipped locally (the skipped ones are integration tests that run in CI against HAPI FHIR and the Firestore emulator).
+Test count at last update: 74 passing, 14 skipped locally (the skipped ones are integration tests that run in CI against HAPI FHIR and the Firestore emulator).
 
 ## Cost constraint (owner, 2026-11-17)
 
@@ -47,14 +47,29 @@ Test count at last update: 58 passing, 12 skipped locally (the skipped ones are 
 
 Things a model can do without anyone's help:
 
-1. **Automated UI tests.** The portals have only had a manual browser walkthrough (booking, supply drafting). Add Playwright tests for the three main flows.
-2. **Pre-visit reminders (PA-12).** Needs a way to list upcoming appointments across patients from the scheduling repository; add a `search_appointments(after, before)` method to both implementations and a step in the tick.
-3. **Forward recovery timeline for patients (RE-12)** and an adherence summary for clinicians (RE-13). Data is already in `episodes` and `checkins`.
-4. **Audit export (T18 in [docs/SECURITY.md](docs/SECURITY.md)).** A log sink to a locked bucket in Terraform; audit entries are already emitted as JSON log lines.
-5. **Content security policy** header in `frontend/next.config.ts`; dependency and secret scanning in CI.
-6. **Per-document lock** in `FirestoreDB.update` instead of the global one, if throughput matters.
-7. **Referral and visit-type booking rules (PA-11).** Needs a decision on where those rules live.
-8. **Full-stack integration test in CI**: the full API has been smoke-tested by hand against HAPI and the Firestore emulator through `docker compose`, but the automated API suite still runs only on in-memory stores. Add a CI job that brings the compose stack up and runs a smoke script.
+The backend is complete for everything that does not need a cloud project, a model key or an owner decision (as of 2026-12-10). What is left is frontend work and verification:
+
+1. **Frontend for the new backend features:** referral notice and "needs referral" state on the Book screen; clinician "Refer" action; recovery timeline (patient) and adherence column (clinician). The data is already in the API responses (see "API map" below).
+2. **Automated UI tests** (Playwright) for the three main flows.
+3. **Content security policy** header in `frontend/next.config.ts`.
+4. **Visit-type booking rules (PA-11, rest):** needs an owner decision on what visit types exist and what each restricts.
+5. **Stock usage trend (SR-9):** needs consumption data, which nothing records yet (stock only changes on receipt).
+
+## API map (for frontend work)
+
+All routes need a bearer token except `/healthz` and the dev sign-in. Roles in brackets.
+
+| Area | Routes |
+| --- | --- |
+| Everyone | `GET /me`, `GET /messages`, `GET /services` (booking rules per service) |
+| Patient | `GET /slots?service&location`, `GET/POST /appointments`, `DELETE /appointments/{id}`, `POST /appointments/{id}/reschedule`, `POST /waitlist`, `GET /referrals`, `GET /recovery` (episodes with `timeline` and `adherence`, plus check-ins), `POST /recovery/checkins`, `POST /chat` |
+| Clinician | `GET /plans`, `GET /clinician/patients` (episodes carry `adherence`), `GET /clinician/patients/{id}/recovery`, `POST /clinician/referrals`, `POST /clinician/episodes`, `POST /clinician/episodes/{id}/close` |
+| Clinician and ops | `GET /reviews`, `POST /reviews/{id}/decision` |
+| Ops | `GET /supply`, `POST /supply/replenishment`, `POST /supply/receipts`, `GET /fleet`, `POST /fleet/flags`, `GET /audit` |
+| Machines (`system`) | `POST /internal/tick` (recovery steps, overdue reviews, stock checks, visit reminders; a no-op unless `WORKERS_ENABLED`), `POST /internal/events` |
+| Dev only | `GET /dev/users`, `POST /dev/login` |
+
+Errors: 401 bad token, 403 wrong role, 404 not found or not yours (deliberately the same), 409 conflict (slot taken, already decided), 422 rule broken (message in `detail`, safe to show), 429 rate limited (`Retry-After` header).
 
 Things that need the owner first: see the next section.
 
@@ -107,6 +122,7 @@ Follow these unless there is a concrete reason not to; record any change here.
 Newest first. One line per working session: what changed, what is next.
 
 - 2026-11-17 (session 2): Built the code for M1 to M5 on `build/milestones`: storage seams verified against HAPI and the Firestore emulator, OIDC, audit, tracing, episodes, supply, chat with scripted-model tests, three portals, Model Armor client, SMART auth, 55-case evaluation suite, Terraform for the full runtime, CI integration and image jobs, deploy workflow, and the readiness, security, runbook and integration docs. Next: the numbered list above, or deployment once the owner provides a project.
+- 2026-12-10 (session 7, Opus): finished the backend: referral rule, pre-visit reminders, recovery timeline and adherence, chat sessions stored in the database, striped Firestore locks, document delete, audit export in Terraform, Dependabot, compose smoke test in CI (`scripts/smoke.sh`). 74 backend tests. Next: frontend for these features.
 - 2026-11-24 (session 6, Opus): UI redesign, then renamed to **Relay** with a vivid dark-first palette (branch `ui/redesign`). 120-second narrated launch film rendered to `brag-output/brag.mp4` (HyperFrames project in `brag-output/composition/`, plan in `brag-plan.md`, brief, share copy). Dev servers on 8100/3100. Next: merge the PR for `ui/redesign`.
 - 2026-11-17 (session 5, Opus): `WORKERS_ENABLED` / `enable_workers` flag, off by default; zero-budget summary at the top of [docs/COSTS.md](docs/COSTS.md). On branch `build/workers-flag`, not yet merged. Discussed Vercel: possible via Vercel Services, but data, scheduling and chat sessions need changes (see COSTS.md option 3). Not started; waiting on the owner.
 - 2026-11-17 (session 4): token-bucket rate limits (`ratelimit.py`: user, chat, address, failed tokens), optional load balancer + Cloud Armor in `infra/terraform/edge.tf` (off by default: not free), Cloud Run concurrency setting, [docs/INTERVIEW.md](docs/INTERVIEW.md).

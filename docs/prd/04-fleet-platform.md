@@ -34,7 +34,7 @@ Each workflow needs the same things: who is this, what may they do, which agent 
 | FP-9 | Ops can disable an agent or capability without a deploy | Must | Done, tested |
 | FP-10 | Agent outbound traffic passes a gateway with an explicit allowlist | Must | Not started: needs the provider's current resource definitions and a project |
 | FP-11 | Model input and output are inspected for injection and sensitive data | Must | Model Armor client done, fails closed, tested with a fake transport; unverified against the live service |
-| FP-12 | Per-patient memory persists across sessions and is never readable across patients | Should | Wired to Memory Bank per patient; unverified |
+| FP-12 | Per-patient memory persists across sessions and is never readable across patients | Should | Chat history persists per patient in the document store (free; survives restarts and scale-out), tested. Long-term memory across conversations is wired to Memory Bank, unverified |
 
 ### Human approval
 
@@ -48,7 +48,7 @@ Each workflow needs the same things: who is this, what may they do, which agent 
 
 | ID | Requirement | Priority | State |
 | --- | --- | --- | --- |
-| FP-16 | Append-only audit record for every read and write of patient data: actor (human or agent), action, record, time | Must | Done for every route and agent action; stored in the document store, not yet in tamper-resistant storage |
+| FP-16 | Append-only audit record for every read and write of patient data: actor (human or agent), action, record, time | Must | Done for every route and agent action, tested. Export to a retention-protected bucket written in Terraform (unapplied); locking the retention is a separate, irreversible switch |
 | FP-17 | A trace links a user request through agent turns, tool calls and workflow steps | Must | Done: trace ID on every log line and carried across events; no span-level tracing |
 | FP-18 | Logs and traces contain no patient-identifying or clinical content | Must | Done by design and tested for chat; log lines carry identifiers and action names only |
 | FP-19 | Alerts on error rate, dead-lettered messages, stuck reviews and blocked gateway calls | Must | Alert policies in Terraform (unapplied); overdue reviews are paged in-app |

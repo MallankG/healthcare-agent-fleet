@@ -37,7 +37,12 @@ def require_in_care(clinician: Principal, patient_id: str) -> None:
 def my_patients(clinician: Principal) -> list[dict]:
     audit.record(clinician.actor, "patient.list", "care_teams")
     teams = db.query("care_teams", contains=("clinicians", clinician.sub))
-    return [{"patient_id": t["id"], "episodes": db.query("episodes", {"patient_id": t["id"]})} for t in teams]
+    out = []
+    for t in teams:
+        checkins = db.query("checkins", {"patient_id": t["id"]})
+        episodes = [{**e, "adherence": progress(e, checkins)["adherence"]} for e in db.query("episodes", {"patient_id": t["id"]})]
+        out.append({"patient_id": t["id"], "episodes": episodes})
+    return out
 
 
 def active_episode(patient_id: str) -> dict | None:
@@ -84,11 +89,55 @@ def close_episode(clinician: Principal, episode_id: str) -> dict:
     return episode
 
 
+def progress(episode: dict, checkins: list[dict] | None = None) -> dict:
+    """Day-by-day plan (timeline) and how well the patient is keeping up (adherence).
+
+    Each check-in window opens at started_at + i x interval and lasts one interval.
+    A window is answered if any check-in for this episode falls inside it.
+    """
+    plan = db.get("plans", episode["plan_id"]) or {}
+    every = timedelta(hours=plan.get("interval_hours", 24))
+    start = clock.parse(episode["started_at"])
+    if checkins is None:
+        checkins = db.query("checkins", {"episode_id": episode["id"]})
+    mine = [c for c in checkins if c.get("episode_id") == episode["id"]]
+    times = [clock.parse(c["at"]) for c in mine]
+    now = clock.now()
+    timeline = []
+    for i in range(plan.get("checkins", 0)):
+        opens, closes = start + i * every, start + (i + 1) * every
+        answered = any(opens <= t < closes for t in times)
+        if answered:
+            status = "answered"
+        elif closes <= now or episode["status"] != "active" and opens <= now:
+            status = "missed"
+        elif opens <= now:
+            status = "due"
+        else:
+            status = "upcoming"
+        timeline.append({"day": i + 1, "opens": opens.isoformat(), "status": status})
+    past = [d for d in timeline if d["status"] in ("answered", "missed")]
+    answered = sum(d["status"] == "answered" for d in timeline)
+    nxt = next((d for d in timeline if d["status"] in ("due", "upcoming")), None)
+    return {
+        "timeline": timeline,
+        "adherence": {
+            "answered": answered,
+            "missed": sum(d["status"] == "missed" for d in timeline),
+            "total": len(timeline),
+            "rate": round(answered / len(past), 2) if past else None,  # None until a window has closed
+            "escalations": sum(bool(c.get("escalated")) for c in mine),
+            "last_checkin_at": max((c["at"] for c in mine), default=None),
+            "next": nxt,
+        },
+    }
+
+
 def episode_view(patient_id: str, actor: str) -> dict:
     audit.record(actor, "episode.read", f"patients/{patient_id}")
     episodes = sorted(db.query("episodes", {"patient_id": patient_id}), key=lambda e: e["started_at"], reverse=True)
     checkins = sorted(db.query("checkins", {"patient_id": patient_id}), key=lambda c: c["at"], reverse=True)
-    return {"episodes": episodes, "checkins": checkins}
+    return {"episodes": [{**e, **progress(e, checkins)} for e in episodes], "checkins": checkins}
 
 
 def tick() -> int:
