@@ -4,7 +4,7 @@
     {
       "name": "backend",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "cd backend && AUTH_MODE=dev AUTH_JWT_SECRET=dev-secret-dev-secret-dev-secret-00 DB_BACKEND=memory EVENT_BUS=inline CORS_ORIGINS=http://localhost:3100 uv run --extra agent uvicorn app.main:app --port 8100"],
+      "runtimeArgs": ["-c", "cd backend && AUTH_MODE=dev AUTH_JWT_SECRET=dev-secret-dev-secret-dev-secret-00 DEMO_DATA=true DB_BACKEND=memory EVENT_BUS=inline CORS_ORIGINS=http://localhost:3100 uv run --extra agent uvicorn app.main:app --port 8100"],
       "port": 8100
     },
     {

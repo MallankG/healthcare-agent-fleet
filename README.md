@@ -38,7 +38,7 @@ Quickest, with everything real except the cloud (needs Docker; see [docs/COSTS.m
 docker compose up --build
 ```
 
-Then open <http://localhost:3000>. Or run the two processes directly, as below.
+Then open <http://localhost:3000>. It starts with demo data: two weeks of synthetic activity across all three portals (who to sign in as is in [HANDOFF.md](HANDOFF.md), "Demo data"). If ports 3000 or 8000 are busy, set `FRONTEND_PORT` and `BACKEND_PORT`. Or run the two processes directly, as below; add `DEMO_DATA=true` to the backend command for the same demo data.
 
 Requires [uv](https://docs.astral.sh/uv/) and Node 22+. All commands below use in-memory synthetic data.
 

@@ -89,7 +89,7 @@ def test_rejection_closes_the_case_and_sends_nothing(client):
 
 
 def test_scheduled_check_opens_cases_as_system_and_decision_side_effects_are_reconciled(client):
-    assert client.post("/internal/tick", headers=SYSTEM).json()["supply_cases"] == 2  # gloves-m, iv-set
+    assert client.post("/internal/tick", headers=SYSTEM).json()["supply_cases"] == 4  # gloves-m, iv-set, masks-n95, gauze-4x4
     case = db.get("supply_cases", "gloves-m")
     # simulate a crash between the decision and its event
     db.update("reviews", case["review_id"], lambda r: {**r, "status": "approved", "decisions": [{"by": "ops-lee", "approve": True, "at": "t"}]})
