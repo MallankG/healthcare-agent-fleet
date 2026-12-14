@@ -15,3 +15,10 @@ brag-output/composition/.hyperframes/
 brag-output/.*.hf-transaction-*/
 brag-output/composition/.thumbnails/
 brag-output/composition/.waveform-cache/
+
+# demo video working files
+demo/relay/.run/
+demo/relay/audio/
+demo/relay/error-*.png
+.ndemo/
+frontend/*.tsbuildinfo

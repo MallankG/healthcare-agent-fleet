@@ -1,0 +1,111 @@
+1
+00:00:00,138 --> 00:00:03,704
+Three nights after knee surgery, something feels wrong.
+
+2
+00:00:03,704 --> 00:00:05,130
+And nobody has called.
+
+3
+00:00:05,339 --> 00:00:07,574
+The call, the note, the voicemail.
+
+4
+00:00:07,574 --> 00:00:11,123
+Everyone is working, and no one is holding the thread.
+
+5
+00:00:11,125 --> 00:00:12,239
+Relay holds it.
+
+6
+00:00:12,239 --> 00:00:18,109
+Agents watch every recovery, rules flag what's urgent, and a clinician decides.
+
+7
+00:00:18,111 --> 00:00:22,296
+This is Alice, home after a knee replacement, with every visit
+
+8
+00:00:22,296 --> 00:00:24,591
+message and check-in in one place.
+
+9
+00:00:24,592 --> 00:00:27,769
+Each day, Relay asks how recovery is going.
+
+10
+00:00:27,769 --> 00:00:31,168
+Tonight it's worse: pain at nine, and a fever.
+
+11
+00:00:31,169 --> 00:00:35,990
+That crosses a safety rule, so Alice's care team is alerted at once.
+
+12
+00:00:35,990 --> 00:00:37,337
+No model guesswork.
+
+13
+00:00:37,338 --> 00:00:42,061
+Doctor Kim sees it right away: the reason, and Alice's own words.
+
+14
+00:00:42,061 --> 00:00:45,186
+One click, and Kim's decision is on record.
+
+15
+00:00:45,187 --> 00:00:48,998
+Kim also checks on Dev, with every answer in view
+
+16
+00:00:48,998 --> 00:00:51,331
+and refers Dev to orthopedics.
+
+17
+00:00:53,013 --> 00:00:57,160
+Now that service opens up for Dev, who books a time in seconds.
+
+18
+00:00:57,160 --> 00:00:59,661
+No two patients can get the same slot.
+
+19
+00:01:01,447 --> 00:01:05,143
+There's also a booking assistant, held to the same rules.
+
+20
+00:01:05,144 --> 00:01:09,397
+Behind the scenes, agents spot low stock and draft the order.
+
+21
+00:01:09,397 --> 00:01:10,512
+Lee approves it.
+
+22
+00:01:10,512 --> 00:01:13,928
+Above five thousand dollars, it takes two people.
+
+23
+00:01:13,929 --> 00:01:16,617
+Any agent can be switched off instantly.
+
+24
+00:01:17,874 --> 00:01:22,098
+And every action, by agent or human, is on the record.
+
+25
+00:01:22,099 --> 00:01:22,675
+Relay.
+
+26
+00:01:22,675 --> 00:01:23,923
+Agents watch.
+
+27
+00:01:23,923 --> 00:01:25,075
+Rules check.
+
+28
+00:01:25,075 --> 00:01:26,419
+People decide.

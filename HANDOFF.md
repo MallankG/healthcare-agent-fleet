@@ -12,7 +12,7 @@ Working notes for whoever (human or model) continues this build. Keep it current
 - Verify: `make check` (backend tests, then frontend build). gstack's `/verify` runs the same command through the `gstack:verify:` line in [CLAUDE.md](CLAUDE.md); it needs `gstack-checks trust` or `--allow-repo-commands` the first time. That declared check passes. gstack's separate `tests` lane reports FAIL because the repo has no `.gstack/pregate.json` mapping files to tests and its default runner does not know to run pytest from `backend/`; `gstack-checks run` prints a starter policy. Setting that up is open (it is toolchain configuration, not a failing test).
 - gstack itself wants two one-time answers from the owner that were deferred: whether to upgrade gstack, and whether to add its skill-routing rules to `CLAUDE.md`. Ask them once; do not decide for them.
 - Rules that must not be broken are in [CLAUDE.md](CLAUDE.md).
-- Local servers for a browser check are defined in `.claude/launch.json` (`backend` on 8000, `frontend` on 3000).
+- Local servers for a browser check are defined in `.claude/launch.json` (`backend` on 8100, `frontend` on 3100).
 
 ## Status
 
@@ -47,13 +47,25 @@ Test count at last update: 75 passing, 14 skipped locally (the skipped ones are 
 
 Things a model can do without anyone's help:
 
-The backend is complete for everything that does not need a cloud project, a model key or an owner decision (as of 2026-12-10). What is left is frontend work and verification:
+The backend is complete for everything that does not need a cloud project, a model key or an owner decision (as of 2026-12-10). The frontend now covers every backend feature (2026-12-13). What is left:
 
-1. **Frontend for the new backend features:** referral notice and "needs referral" state on the Book screen; clinician "Refer" action; recovery timeline (patient) and adherence column (clinician). The data is already in the API responses (see "API map" below).
+1. **Assistant in the demo video:** needs a Gemini key. The video shows the assistant's screen but no reply, because nothing is faked. With `GOOGLE_API_KEY` set, add a chat step to the `assistant` scene in `demo/relay/build.py`.
 2. **Automated UI tests** (Playwright) for the three main flows.
 3. **Content security policy** header in `frontend/next.config.ts`.
 4. **Visit-type booking rules (PA-11, rest):** needs an owner decision on what visit types exist and what each restricts.
 5. **Stock usage trend (SR-9):** needs consumption data, which nothing records yet (stock only changes on receipt).
+
+## Frontend
+
+Next 16, Tailwind 4, GSAP/Lenis on the landing page only. The look follows the owner's Trojan Connect project, in Relay's mint and violet.
+
+- Tokens, themes and motion: `frontend/app/globals.css`. Light by default, dark follows the device, and the top-bar button overrides it (`lib/hooks.ts`).
+- Shared components: `components/ui/kit.tsx`. Shell and navigation: `components/layout/AppShell.tsx`. Screens: `components/screens/`. Landing scenes: `components/landing/`.
+- The serif (Libre Caslon) is only for words a person wrote, such as patient notes.
+
+## Demo video
+
+`demo/relay/relay.mp4` is a 90-second narrated walkthrough recorded live from the app with ndemo. The story is in `demo/relay/build.py`; `demo/relay/render.sh` starts a fresh stack (ports 8101/3101), records and normalises the sound. `demo/relay/serve.sh stop` shuts the stack down. Run `serve.sh stop` first after changing frontend code, so it rebuilds.
 
 ## Demo data
 
@@ -70,7 +82,7 @@ Who to sign in as for each demo moment:
 | Carol (patient) | Finished a 10-day hip plan, physiotherapy booked |
 | Bob (patient) | Dermatology appointment that was moved to a later day |
 | Hana (patient) | On the cardiology waitlist, told a slot opened when Kofi cancelled |
-| Lee or Mora (ops) | Gloves order received (stock 540); IV sets ($5,600) waiting for a second approver; N95 masks drafted by the system; gauze rejected; 90 audit entries |
+| Lee or Mora (ops) | Gloves order received (stock 540); IV sets ($5,600) waiting for a second approver (Lee requested it and Mora already approved, so neither can finish it); N95 masks drafted by the system, which Lee can approve; gauze rejected; 90 audit entries |
 
 Check it on any backend: `API=<backend url> python3 scripts/demo_check.py` (16 checks). `scripts/smoke.sh` uses people and stock the demo leaves alone, so it passes with or without demo data.
 
@@ -142,6 +154,7 @@ Newest first. One line per working session: what changed, what is next.
 
 - 2026-11-17 (session 2): Built the code for M1 to M5 on `build/milestones`: storage seams verified against HAPI and the Firestore emulator, OIDC, audit, tracing, episodes, supply, chat with scripted-model tests, three portals, Model Armor client, SMART auth, 55-case evaluation suite, Terraform for the full runtime, CI integration and image jobs, deploy workflow, and the readiness, security, runbook and integration docs. Next: the numbered list above, or deployment once the owner provides a project.
 - 2026-12-10 (session 8, Opus): demo data (`app/demo.py`), larger seed (care teams for all 12 patients, 3 recovery plans, 8 stock items), `scripts/demo_check.py`, configurable compose ports. Verified on the in-memory store, and on the FHIR server plus Firestore emulator via compose (demo check, smoke test, 14 integration tests, restart is idempotent). 75 backend tests.
+- 2026-12-13 (session 8, Opus): frontend rebuilt in Trojan Connect's style with light and dark themes; referrals, moving a visit, recovery timeline and adherence now have screens. 90-second demo video in `demo/relay/`. Checked in the browser in light, dark and phone widths.
 - 2026-12-10 (session 7, Opus): finished the backend: referral rule, pre-visit reminders, recovery timeline and adherence, chat sessions stored in the database, striped Firestore locks, document delete, audit export in Terraform, Dependabot, compose smoke test in CI (`scripts/smoke.sh`). 74 backend tests. Next: frontend for these features.
 - 2026-11-24 (session 6, Opus): UI redesign, then renamed to **Relay** with a vivid dark-first palette (branch `ui/redesign`). 120-second narrated launch film rendered to `brag-output/brag.mp4` (HyperFrames project in `brag-output/composition/`, plan in `brag-plan.md`, brief, share copy). Dev servers on 8100/3100. Next: merge the PR for `ui/redesign`.
 - 2026-11-17 (session 5, Opus): `WORKERS_ENABLED` / `enable_workers` flag, off by default; zero-budget summary at the top of [docs/COSTS.md](docs/COSTS.md). On branch `build/workers-flag`, not yet merged. Discussed Vercel: possible via Vercel Services, but data, scheduling and chat sessions need changes (see COSTS.md option 3). Not started; waiting on the owner.

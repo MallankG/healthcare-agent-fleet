@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 const KEY = "relay.session";
 
-export type Session = { token: string; sub: string; role: "patient" | "clinician" | "ops"; name: string };
+export type Role = "patient" | "clinician" | "ops";
+export type Session = { token: string; sub: string; role: Role; name: string };
 
 // sessionStorage: the token is gone when the tab closes and is never sent
 // automatically, so there is no CSRF surface. Production sign-in will hand
@@ -17,9 +18,13 @@ export function getSession(): Session | null {
   }
 }
 
-export function signOut() {
-  sessionStorage.removeItem(KEY);
-  window.location.href = "/";
+export function signOut(to = "/demo") {
+  try {
+    sessionStorage.removeItem(KEY);
+  } catch {
+    /* storage unavailable */
+  }
+  window.location.href = to;
 }
 
 export async function api<T = any>(path: string, init: RequestInit = {}): Promise<T> {
@@ -39,8 +44,8 @@ export async function api<T = any>(path: string, init: RequestInit = {}): Promis
   return body;
 }
 
-export const post = <T = any>(path: string, body?: unknown) =>
-  api<T>(path, { method: "POST", body: JSON.stringify(body ?? {}) });
+export const post = <T = any>(path: string, body?: unknown) => api<T>(path, { method: "POST", body: JSON.stringify(body ?? {}) });
+export const del = <T = any>(path: string) => api<T>(path, { method: "DELETE" });
 
 export async function signIn(sub: string): Promise<Session> {
   const session = await post<Session>("/dev/login", { sub });
@@ -48,29 +53,34 @@ export async function signIn(sub: string): Promise<Session> {
   return session;
 }
 
+/** GET a path; `reload` refetches. `data` is null until the first response. */
 export function useLoad<T = any>(path: string | null) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState("");
   const reload = useCallback(() => {
     if (!path) return;
     api<T>(path)
-      .then((d) => (setData(d), setError("")))
+      .then((d) => {
+        setData(d);
+        setError("");
+      })
       .catch((e) => setError(e.message));
   }, [path]);
-  useEffect(reload, [reload]);
-  return { data, error, reload };
+  useEffect(() => {
+    reload();
+  }, [reload]);
+  return { data, error, reload, loading: data === null && !error };
 }
 
-// Times are shown on the clinic's clock, not the viewer's, so "10:00" means
-// the same thing to the patient and the front desk.
+// ---- Time: always on the clinic's clock, so "10:00" means the same to everyone.
 const SITE_TZ = process.env.NEXT_PUBLIC_SITE_TZ ?? "America/New_York";
 const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleString("en-US", { timeZone: SITE_TZ, ...o });
-export const when = (iso: string) =>
-  fmt(iso, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+export const when = (iso: string) => fmt(iso, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 export const time = (iso: string) => fmt(iso, { hour: "numeric", minute: "2-digit" });
 export const dayKey = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: SITE_TZ });
 export const weekday = (iso: string) => fmt(iso, { weekday: "short" });
 export const dayNum = (iso: string) => fmt(iso, { day: "numeric" });
+export const monthDay = (iso: string) => fmt(iso, { month: "short", day: "numeric" });
 export const longDate = (iso: string) => fmt(iso, { weekday: "long", month: "long", day: "numeric" });
 export const ago = (iso: string) => {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -79,6 +89,16 @@ export const ago = (iso: string) => {
   if (m < 1440) return `${Math.round(m / 60)} h ago`;
   return `${Math.round(m / 1440)} d ago`;
 };
-export const initials = (name: string) =>
-  name.replace(/\(.*\)/, "").replace(/^Dr\.\s*/, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+export const until = (iso: string) => {
+  const m = Math.round((new Date(iso).getTime() - Date.now()) / 60000);
+  if (m <= 0) return "now";
+  if (m < 60) return `in ${m} min`;
+  if (m < 1440) return `in ${Math.round(m / 60)} h`;
+  return `in ${Math.round(m / 1440)} d`;
+};
+
+// ---- Names
+export const cleanName = (name: string) => name.replace(/ ?\(.*synthetic\)| Synthetic/, "");
+export const patientName = (id: string) => id.replace("pat-", "").replace(/^\w/, (c) => c.toUpperCase());
 export const label = (s: string) => s.replace(/-/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+export const money = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
