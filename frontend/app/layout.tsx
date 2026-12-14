@@ -1,25 +1,44 @@
-import type { ReactNode } from "react";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Libre_Caslon_Text } from "next/font/google";
+import { THEME_SCRIPT } from "@/lib/hooks";
 import "./globals.css";
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-sans" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif" });
+// Display and UI. The width axis is used for expressive display text on the landing page.
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+  axes: ["opsz", "wdth"],
+  display: "swap",
+});
 
-export const metadata = {
-  title: "Relay: care, coordinated",
-  description: "AI agents that run hospital busywork and hand every hard call back to a human.",
+// Reserved for people's own words: a patient's note, a clinician's reason, a quote.
+const caslon = Libre_Caslon_Text({
+  variable: "--font-caslon",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: { default: "Relay", template: "%s · Relay" },
+  description: "AI agents that run the busywork of a hospital and hand every hard call back to a human. Synthetic demo data only.",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0d12" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable}`}>
-      <body>
-        <div className="banner" role="note">
-          <b>Demo</b> Synthetic data only. Not for real patient information. Not an emergency service.
-        </div>
-        {children}
-      </body>
+    <html lang="en" className={`${bricolage.variable} ${caslon.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="flex min-h-full flex-col bg-paper text-ink">{children}</body>
     </html>
   );
 }
