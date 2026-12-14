@@ -24,7 +24,7 @@ export const SCRIPT: ScriptMessage[] = [
   { kind: "system", text: "Check-in recorded. Rule matched: pain 8 or higher, fever reported.", meta: "Knee plan, rules v1 (set by clinicians)" },
   { kind: "agent", text: "Thank you, Dev. Your care team has been notified and will review this. If it gets worse, call your local emergency number now.", meta: "Recovery agent" },
   { kind: "review", text: "Dev needs a look: pain score 8 or higher, fever reported.", meta: "Sent to Dr. Kim, Dev's care team" },
-  { kind: "clinician", text: "Seen. I'm calling Dev now, and he should come in tomorrow morning.", meta: "Dr. Kim" },
+  { kind: "clinician", text: "Seen. I'm calling Dev now, and I want to see Dev in clinic tomorrow.", meta: "Dr. Kim" },
   { kind: "done", text: "Decision recorded with who and when. Every step is in the audit log.", meta: "Audit" },
 ];
 export const STEPS = ["Check-in received", "Rule matched", "Waiting for a human", "Clinician decided"];
@@ -40,5 +40,5 @@ export const PRINCIPLES = [
 export const ROLES = [
   { role: "patient", title: "Patients", line: "Book by tapping or by asking. Get checked on after surgery.", who: "Try Alice: two visits booked, a knee recovery going well." },
   { role: "clinician", title: "Clinicians", line: "See only the patients who need you, with the reason attached.", who: "Try Dr. Kim: Dev's escalation is waiting." },
-  { role: "ops", title: "Operations", line: "Approve what the agents drafted. Switch any agent off in one tap.", who: "Try Lee: IV sets need a second approver." },
+  { role: "ops", title: "Operations", line: "Approve what the agents drafted. Switch any agent off in one tap.", who: "Try Lee: an N95 mask order is waiting." },
 ] as const;

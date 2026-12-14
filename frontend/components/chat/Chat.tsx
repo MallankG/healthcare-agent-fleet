@@ -102,7 +102,7 @@ export function Chat() {
 
       <div className="border-t border-line p-3">
         {messages.length < 2 && (
-          <div className="mb-2.5 flex snap-x gap-2 overflow-x-auto pb-1">
+          <div className="mb-2.5 flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
             {SUGGESTIONS.map((s, i) => (
               <button
                 key={s}

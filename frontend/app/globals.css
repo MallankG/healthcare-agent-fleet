@@ -381,3 +381,8 @@ html.lenis body {
   .send-key:disabled { transform: none; }
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-30) transparent;
+}

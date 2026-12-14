@@ -14,7 +14,6 @@ import {
   ErrorNote,
   Field,
   ListSkeleton,
-  Meter,
   Note,
   PageHeader,
   Row,
@@ -142,7 +141,6 @@ function RecoverySummary({ episode }: { episode: Episode }) {
           {a.answered} of {a.total} check-ins answered{a.missed ? ` · ${a.missed} missed` : ""}
         </p>
       </div>
-      <Meter value={a.answered / Math.max(1, a.total)} label="Check-ins answered" />
       <Timeline days={episode.timeline} compact />
       {a.next && <p className="text-sm text-gray-70">Next: day {a.next.day}, {a.next.status === "due" ? "open now" : monthDay(a.next.opens)}</p>}
     </div>
@@ -243,10 +241,10 @@ export function Book() {
         <Chips label="Service" options={options} value={service} onChange={(s) => (setService(s), setDay(""))} />
         {blocked ? (
           <Note tone="attention">
-            {label(service)} needs a referral from your care team before you can book it. Ask them at your next visit, or message them from the assistant.
+            {label(service)} needs a referral from your care team before you can book it. Ask them for one, and it will open up here.
           </Note>
         ) : (
-          <div role="tablist" aria-label="Day" className="flex gap-2 overflow-x-auto pb-1">
+          <div role="tablist" aria-label="Day" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
             {days.map((d) => {
               const iso = slots.data!.find((s) => dayKey(s.start) === d)!.start;
               const active = d === activeDay;

@@ -38,12 +38,12 @@ export function Start() {
         <p className="mt-3 max-w-xl text-lg text-gray-70">Everyone in the demo is synthetic. Two weeks of activity are already loaded, so every screen has a story.</p>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {ROLES.map((r) => (
-            <Link key={r.role} href={`/demo?role=${r.role}`} className="group rounded-3xl border border-line p-6 transition-colors hover:border-ink">
+            <Link key={r.role} href={`/demo#${r.role}`} className="group rounded-3xl border border-line p-6 transition-colors hover:border-ink">
               <p className="text-2xl font-semibold tracking-[-0.02em]">{r.title}</p>
               <p className="mt-2 text-[15px] text-gray-70">{r.line}</p>
               <p className="mt-5 text-sm">{r.who}</p>
               <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-brand">
-                Enter as {r.title.toLowerCase().replace(/s$/, "")}
+                Enter as {r.role === "ops" ? "operations" : r.role}
                 <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
               </span>
             </Link>

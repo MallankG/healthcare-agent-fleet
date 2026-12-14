@@ -116,7 +116,7 @@ export function Chips<T extends string>({
   label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex gap-2 overflow-x-auto pb-1">
+    <div role="group" aria-label={label} className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
       {options.map((o) => (
         <button
           key={o.id}
@@ -258,7 +258,7 @@ export function initialsOf(name: string) {
 
 export function Avatar({ name, className = "size-9 text-xs", tone = "ink" }: { name: string; className?: string; tone?: "ink" | "brand" | "ai" | "bad" }) {
   const tones = {
-    ink: "bg-ink text-brand-bright",
+    ink: "bg-ink text-paper",
     brand: "bg-brand-soft text-brand",
     ai: "bg-ai-soft text-ai",
     bad: "bg-wash text-mark-red",
@@ -304,7 +304,7 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: (next: 
       onClick={() => onChange(!on)}
       className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${on ? "bg-brand" : "bg-gray-30"}`}
     >
-      <span className={`absolute top-0.5 size-5 rounded-full bg-paper shadow transition-transform duration-200 ease-[var(--ease-spring)] ${on ? "translate-x-[22px]" : "translate-x-0.5"}`} />
+      <span className={`absolute left-0 top-0.5 size-5 rounded-full bg-paper shadow transition-transform duration-200 ease-[var(--ease-spring)] ${on ? "translate-x-[22px]" : "translate-x-0.5"}`} />
     </button>
   );
 }
@@ -374,7 +374,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toast && (
           <p key={toast.id} className="msg-in flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-medium text-paper shadow-lg">
             {toast.tone === "good" ? (
-              <Check aria-hidden className="size-4 text-brand-bright" strokeWidth={3} />
+              <Check aria-hidden className="size-4 text-paper" strokeWidth={3} />
             ) : (
               <span aria-hidden className="size-2 rounded-full bg-mark-red" />
             )}

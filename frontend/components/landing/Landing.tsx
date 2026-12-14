@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
 import { useIsNarrow, useReducedMotion } from "@/lib/hooks";
 import { Header, type HeaderTheme } from "./Header";
@@ -12,7 +11,7 @@ import { Problem } from "./Problem";
 import { Solution } from "./Solution";
 import { Principles, Start } from "./Closing";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger);
 
 export function Landing() {
   const reduced = useReducedMotion();
@@ -21,10 +20,17 @@ export function Landing() {
   const [scrolled, setScrolled] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
-  const setThemeStable = useCallback((next: HeaderTheme) => setTheme((prev) => (prev === next ? prev : next)), []);
-
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      // The fixed header takes its colours from whichever scene is under it.
+      // Read from layout, not scroll ranges: pinned scenes outlast their own height.
+      const under = [...root.current!.querySelectorAll<HTMLElement>("[data-header]")].find((z) => {
+        const r = z.getBoundingClientRect();
+        return r.top <= 36 && r.bottom > 36;
+      });
+      if (under) setTheme(under.dataset.header as HeaderTheme);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -54,23 +60,10 @@ export function Landing() {
     };
   }, [reduced]);
 
-  // The fixed header takes its colours from whichever scene is under it.
-  useGSAP(
-    () => {
-      gsap.utils.toArray<HTMLElement>("[data-header]", root.current).forEach((zone) => {
-        ScrollTrigger.create({
-          trigger: zone,
-          start: "top 36px",
-          end: "bottom 36px",
-          onToggle: (self) => {
-            if (self.isActive) setThemeStable(zone.dataset.header as HeaderTheme);
-          },
-        });
-      });
-      document.fonts?.ready.then(() => ScrollTrigger.refresh());
-    },
-    { scope: root, dependencies: [reduced, narrow], revertOnUpdate: true },
-  );
+  // Pin distances depend on text height, so measure again once fonts load.
+  useEffect(() => {
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  }, []);
 
   return (
     <div ref={root}>

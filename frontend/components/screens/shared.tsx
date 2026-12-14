@@ -29,6 +29,7 @@ function describe(r: Review) {
   return { title: `${patientName(r.patient_id ?? "")} needs a look`, sub: r.payload.reasons.join(" · "), kind: "Clinical escalation" };
 }
 
+const past = (verb: string) => verb + (verb.endsWith("e") ? "d" : "ed");
 const requester = (r: string) => (r === "system" ? "the scheduled stock check" : r.split(":")[1] ?? r);
 
 /** Reviews waiting for this person. Agents ask; humans decide. */
@@ -51,7 +52,7 @@ export function ReviewList({
     post(`/reviews/${r.id}/decision`, { approve: ok })
       .then((res) => {
         const d = describe(r);
-        toast(res.status === "pending" ? `Approved. ${r.approvals_needed - res.decisions.length} more approver needed.` : `${ok ? approve : reject}: ${d.title}`);
+        toast(res.status === "pending" ? `Approved. ${r.approvals_needed - res.decisions.length} more approver needed.` : `${past(ok ? approve : reject)}: ${d.title}`);
         reload();
         onChange?.();
       })
@@ -71,7 +72,7 @@ export function ReviewList({
         const note = r.payload.answers?.note;
         return (
           <li key={r.id} className="rounded-3xl border border-line p-5">
-            <div className="flex flex-wrap items-start gap-4">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
               <span aria-hidden className={`grid size-11 shrink-0 place-items-center rounded-full ${clinical ? "bg-wash text-mark-red" : "bg-ai-soft text-ai"}`}>
                 {clinical ? <HeartPulse className="size-5" /> : <Package className="size-5" />}
               </span>
@@ -89,7 +90,7 @@ export function ReviewList({
                   {clinical ? "Raised" : `Requested by ${requester(r.requested_by)}`} {ago(r.created_at)} · due {until(r.due_at)}
                 </p>
               </div>
-              <div className="flex gap-2 sm:self-center">
+              <div className="flex gap-2 max-sm:*:flex-1 sm:self-center">
                 <Button variant="secondary" disabled={!!busy} onClick={() => decide(r, false)}>
                   {reject}
                 </Button>

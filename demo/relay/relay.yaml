@@ -1,0 +1,416 @@
+app:
+  url: "http://localhost:3101/"
+  viewport:
+    width: 1600
+    height: 900
+  scale: 1.2
+  zoom: 1
+  colorScheme: "light"
+  setup:
+    - run: "demo/relay/serve.sh"
+tts:
+  provider: "edge"
+  voice: "en-US-AndrewMultilingualNeural"
+  speed: 1
+recording:
+  outputDir: "."
+  fps: 30
+segments:
+  - id: "hero"
+    narration: "Three nights after knee surgery, something feels wrong. And nobody has called."
+    intent: "hero"
+    actions:
+      - type: "wait"
+        duration: 5200
+    timing: "parallel"
+    audioDuration: 4992
+    videoDuration: 5201
+  - id: "problem"
+    narration: "The call, the note, the voicemail. Everyone is working, and no one is holding the thread."
+    intent: "problem"
+    actions:
+      - type: "press"
+        key: "PageDown"
+      - type: "wait"
+        duration: 1500
+      - type: "press"
+        key: "PageDown"
+      - type: "wait"
+        duration: 1500
+      - type: "press"
+        key: "PageDown"
+      - type: "wait"
+        duration: 1500
+    timing: "parallel"
+    audioDuration: 5784
+    videoDuration: 5786
+  - id: "solution"
+    narration: "Relay holds it. Agents watch every recovery, rules flag what's urgent, and a clinician decides."
+    intent: "solution"
+    actions:
+      - type: "press"
+        key: "PageDown"
+      - type: "wait"
+        duration: 1250
+      - type: "press"
+        key: "PageDown"
+      - type: "wait"
+        duration: 1250
+      - type: "press"
+        key: "PageDown"
+      - type: "wait"
+        duration: 1250
+      - type: "press"
+        key: "PageDown"
+      - type: "wait"
+        duration: 1250
+      - type: "press"
+        key: "PageDown"
+      - type: "wait"
+        duration: 1250
+    timing: "parallel"
+    audioDuration: 6984
+    videoDuration: 6986
+  - id: "patient"
+    narration: "This is Alice, home after a knee replacement, with every visit, message and check-in in one place."
+    intent: "patient"
+    actions:
+      - type: "click"
+        target:
+          selector: "header a[href='/demo']"
+        done:
+          url: "**/demo"
+      - type: "wait"
+        duration: 900
+      - type: "click"
+        target:
+          role: "button"
+          name: "Alice"
+        done:
+          text:
+            selector: "body"
+            has: "Next visit"
+          timeout: 15000
+      - type: "wait"
+        duration: 2000
+    timing: "parallel"
+    audioDuration: 6480
+    videoDuration: 6481
+  - id: "checkin"
+    narration: "Each day, Relay asks how recovery is going. Tonight it's worse: pain at nine, and a fever."
+    intent: "checkin"
+    actions:
+      - type: "click"
+        target:
+          selector: "header nav a:has-text('Recovery')"
+        done:
+          url: "**/recovery"
+      - type: "wait"
+        duration: 900
+      - type: "click"
+        target:
+          selector: "input[type=range]"
+      - type: "press"
+        key: "ArrowRight"
+      - type: "wait"
+        duration: 120
+      - type: "press"
+        key: "ArrowRight"
+      - type: "wait"
+        duration: 120
+      - type: "press"
+        key: "ArrowRight"
+      - type: "wait"
+        duration: 120
+      - type: "press"
+        key: "ArrowRight"
+      - type: "wait"
+        duration: 120
+      - type: "click"
+        target:
+          selector: "[aria-label=Fever] button:has-text('Yes')"
+      - type: "wait"
+        duration: 300
+      - type: "type"
+        target:
+          selector: "textarea"
+        text: "It's hot and I can't sleep"
+        delay: 35
+    timing: "parallel"
+    audioDuration: 6576
+    videoDuration: 6577
+  - id: "alert"
+    narration: "That crosses a safety rule, so Alice's care team is alerted at once. No model guesswork."
+    intent: "alert"
+    actions:
+      - type: "click"
+        target:
+          role: "button"
+          name: "Send check-in"
+        done:
+          text:
+            selector: "body"
+            has: "Sent to your team"
+          timeout: 15000
+      - type: "wait"
+        duration: 2500
+    timing: "parallel"
+    audioDuration: 6168
+    videoDuration: 6169
+  - id: "decide"
+    narration: "Doctor Kim sees it right away: the reason, and Alice's own words. One click, and Kim's decision is on record."
+    intent: "decide"
+    actions:
+      - type: "click"
+        target:
+          role: "button"
+          name: "Account menu"
+        done:
+          visible: "[role=menuitem]:has-text('Switch person')"
+      - type: "click"
+        target:
+          role: "menuitem"
+          name: "Switch person"
+        done:
+          url: "**/demo"
+      - type: "click"
+        target:
+          role: "button"
+          name: "Dr. Kim"
+        done:
+          url: "**/clinician"
+      - type: "wait"
+        duration: 1800
+      - type: "scroll"
+        target:
+          selector: "li:has-text('Alice needs a look')"
+      - type: "wait"
+        duration: 1600
+      - type: "click"
+        target:
+          selector: "li:has-text('Alice needs a look') button:has-text('Acknowledge')"
+        done:
+          hidden: "li:has-text('Alice needs a look')"
+          timeout: 10000
+      - type: "wait"
+        duration: 900
+    timing: "parallel"
+    audioDuration: 7848
+    videoDuration: 7849
+  - id: "refer"
+    narration: "Kim also checks on Dev, with every answer in view, and refers Dev to orthopedics."
+    intent: "refer"
+    actions:
+      - type: "click"
+        target:
+          selector: "header nav a:has-text('Patients')"
+        done:
+          url: "**/patients"
+      - type: "wait"
+        duration: 1400
+      - type: "click"
+        target:
+          selector: "main li button:has-text('Dev')"
+        done:
+          text:
+            selector: "body"
+            has: "Check-ins"
+          timeout: 15000
+      - type: "wait"
+        duration: 2200
+      - type: "select"
+        target:
+          label: "Service to refer to"
+        option: "Orthopedics"
+      - type: "wait"
+        duration: 400
+      - type: "click"
+        target:
+          role: "button"
+          name: "Refer"
+        done:
+          text:
+            selector: "body"
+            has: "Referred to Orthopedics"
+          timeout: 15000
+      - type: "wait"
+        duration: 900
+      - type: "press"
+        key: "Escape"
+      - type: "wait"
+        duration: 300
+    timing: "parallel"
+    audioDuration: 6144
+    videoDuration: 7826
+  - id: "book"
+    narration: "Now that service opens up for Dev, who books a time in seconds. No two patients can get the same slot."
+    intent: "book"
+    actions:
+      - type: "click"
+        target:
+          role: "button"
+          name: "Account menu"
+        done:
+          visible: "[role=menuitem]:has-text('Switch person')"
+      - type: "click"
+        target:
+          role: "menuitem"
+          name: "Switch person"
+        done:
+          url: "**/demo"
+      - type: "click"
+        target:
+          role: "button"
+          name: "Dev Pain"
+        done:
+          url: "**/patient"
+      - type: "click"
+        target:
+          selector: "header nav a:has-text('Book')"
+        done:
+          url: "**/book"
+      - type: "wait"
+        duration: 500
+      - type: "click"
+        target:
+          selector: "button:has-text('Orthopedics')"
+        done:
+          stable: 400
+      - type: "wait"
+        duration: 500
+      - type: "click"
+        target:
+          selector: "main li button:has-text('Book this time') >> nth=0"
+        done:
+          text:
+            selector: "body"
+            has: "Confirm booking"
+          timeout: 15000
+      - type: "wait"
+        duration: 1300
+      - type: "click"
+        target:
+          role: "button"
+          name: "Confirm booking"
+        done:
+          text:
+            selector: "body"
+            has: "Booked Orthopedics"
+          timeout: 15000
+      - type: "wait"
+        duration: 900
+    timing: "parallel"
+    audioDuration: 6648
+    videoDuration: 8434
+  - id: "assistant"
+    narration: "There's also a booking assistant, held to the same rules."
+    intent: "assistant"
+    actions:
+      - type: "click"
+        target:
+          selector: "header nav a:has-text('Assistant')"
+        done:
+          url: "**/assistant"
+      - type: "wait"
+        duration: 2500
+    timing: "parallel"
+    audioDuration: 3696
+    videoDuration: 3697
+  - id: "ops"
+    narration: "Behind the scenes, agents spot low stock and draft the order. Lee approves it. Above five thousand dollars, it takes two people."
+    intent: "ops"
+    actions:
+      - type: "click"
+        target:
+          role: "button"
+          name: "Account menu"
+        done:
+          visible: "[role=menuitem]:has-text('Switch person')"
+      - type: "click"
+        target:
+          role: "menuitem"
+          name: "Switch person"
+        done:
+          url: "**/demo"
+      - type: "click"
+        target:
+          role: "button"
+          name: "Lee"
+        done:
+          url: "**/ops"
+      - type: "wait"
+        duration: 2600
+      - type: "click"
+        target:
+          selector: "li:has-text('masks-n95') button:has-text('Approve')"
+        done:
+          text:
+            selector: "body"
+            has: "Approved: 1,000"
+          timeout: 15000
+      - type: "wait"
+        duration: 1500
+    timing: "parallel"
+    audioDuration: 8784
+    videoDuration: 8785
+  - id: "fleet"
+    narration: "Any agent can be switched off instantly."
+    intent: "fleet"
+    actions:
+      - type: "click"
+        target:
+          selector: "header nav a:has-text('Fleet')"
+        done:
+          url: "**/fleet"
+      - type: "wait"
+        duration: 1300
+      - type: "click"
+        target:
+          selector: "button[aria-label='procurement agent']"
+        done:
+          text:
+            selector: "body"
+            has: "switched off"
+          timeout: 15000
+      - type: "wait"
+        duration: 1300
+    timing: "parallel"
+    audioDuration: 2688
+    videoDuration: 3945
+  - id: "audit"
+    narration: "And every action, by agent or human, is on the record."
+    intent: "audit"
+    actions:
+      - type: "click"
+        target:
+          selector: "header nav a:has-text('Audit')"
+        done:
+          url: "**/audit"
+      - type: "wait"
+        duration: 2500
+    timing: "parallel"
+    audioDuration: 4224
+    videoDuration: 4225
+  - id: "outro"
+    narration: "Relay. Agents watch. Rules check. People decide."
+    intent: "outro"
+    actions:
+      - type: "click"
+        target:
+          role: "button"
+          name: "Account menu"
+        done:
+          visible: "[role=menuitem]:has-text('Switch person')"
+      - type: "click"
+        target:
+          role: "menuitem"
+          name: "Back to the story"
+        done:
+          url: "http://localhost:3101/"
+      - type: "press"
+        key: "End"
+      - type: "wait"
+        duration: 5200
+    timing: "parallel"
+    audioDuration: 4320
+    videoDuration: 6548

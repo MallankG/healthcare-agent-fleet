@@ -24,7 +24,7 @@ import {
 import { ago, cleanName, getSession, signOut, useLoad, type Role, type Session } from "@/lib/api";
 import { setTheme, useTheme, type ThemeChoice } from "@/lib/hooks";
 import { Avatar, ListSkeleton, ToastProvider } from "@/components/ui/kit";
-import { Wordmark, Mark } from "@/components/brand/Logo";
+import { Wordmark } from "@/components/brand/Logo";
 
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
@@ -103,8 +103,7 @@ function TopBar({ session }: { session: Session }) {
     <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur">
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-4 px-5">
         <Link href={NAV[session.role][0].href} aria-label="Relay, home">
-          <Wordmark className="hidden sm:inline-flex" />
-          <Mark size={34} className="sm:hidden" />
+          <Wordmark />
         </Link>
         <nav aria-label="Sections" className="hidden justify-center gap-1 md:flex">
           {nav.map((item) => {

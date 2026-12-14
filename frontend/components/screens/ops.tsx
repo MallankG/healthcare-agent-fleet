@@ -135,7 +135,7 @@ export function FleetScreen() {
   const toast = useToast();
   const flip = (name: string, enabled: boolean) =>
     post("/fleet/flags", { name, enabled })
-      .then(() => (toast(`${name} switched ${enabled ? "on" : "off"}`), reload()))
+      .then(() => (toast(`${name.replace("agent:", "")} switched ${enabled ? "on" : "off"}`), reload()))
       .catch((e) => toast(e.message, "bad"));
   return (
     <Page wide>
@@ -169,7 +169,7 @@ export function FleetScreen() {
           ))}
         </div>
       )}
-      <Note tone="ai">The booking assistant (patient_access) is switched from the same place. With it off, patients can still book from the Book page.</Note>
+      <Note tone="ai">The booking assistant runs separately and only ever acts for the patient who is signed in. Patients can always book without it, from the Book page.</Note>
     </Page>
   );
 }

@@ -25,9 +25,9 @@ const STORY: Record<string, string> = {
   "pat-hana": "On the cardiology waitlist, a slot opened",
   "pat-fatima": "Started a knee plan yesterday",
   "prac-kim": "Dev's escalation is waiting",
-  "prac-nair": "Emeka missed his check-ins",
+  "prac-nair": "Emeka has gone quiet",
   "prac-osei": "Refers patients to orthopedics",
-  "ops-lee": "IV sets need a second approver",
+  "ops-lee": "An N95 mask order needs approval",
   "ops-mora": "Approved the gloves order",
 };
 
@@ -69,7 +69,7 @@ export default function Demo() {
         ) : (
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
             {GROUPS.map((g) => (
-              <section key={g.role} id={g.role} className="rise-in">
+              <section key={g.role} id={g.role} className="rise-in scroll-mt-6">
                 <h2 className="text-xl font-semibold tracking-[-0.01em]">{g.title}</h2>
                 <p className="mt-1 text-sm text-gray-70">{g.line}</p>
                 <ul className="stagger mt-4 divide-y divide-line overflow-hidden rounded-2xl bg-wash">
