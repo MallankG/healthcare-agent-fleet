@@ -16,6 +16,7 @@ Built as a production-minded portfolio project: the goal was not a demo that wor
 | [docs/prd/](docs/prd/README.md) | Requirements per product area, with the state of each, and the roadmap |
 | [docs/READINESS.md](docs/READINESS.md) | The gates before real data, and what each part has actually been verified against |
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model and known weaknesses |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | How to run it: on your machine for free, or live on Google Cloud |
 | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Deploying, operating, incidents, backup |
 | [docs/COSTS.md](docs/COSTS.md) | Running at no cost: locally with Docker, or inside Google Cloud's free allowances |
 | [docs/INTERVIEW.md](docs/INTERVIEW.md) | Interview questions about this project, with answers grounded in what was actually built |
@@ -64,7 +65,7 @@ npm run dev
 
 Open <http://localhost:3000> and pick a synthetic user. Try: sign in as Dr. Kim and start a plan for `pat-alice`; sign in as Alice and send a check-in with pain 9; go back to Dr. Kim's Reviews.
 
-The assistant tab needs model access (a Google Cloud project with Vertex AI, and `gcloud auth application-default login`). Without it the assistant replies that it is unavailable and the rest of the portal works.
+The assistant tab needs a free Gemini key: put it in `GOOGLE_API_KEY` in `.env` (see [.env.example](.env.example)). Without it the assistant replies that it is unavailable and the rest of the portal works.
 
 Background work (recovery steps, overdue reminders, stock checks) is **off by default** to keep everything free; set `WORKERS_ENABLED=true` to turn it on. It runs when the scheduler calls `POST /internal/tick`; locally, call it yourself with a `system` token, or use `docker compose`, which runs it every minute when enabled.
 
