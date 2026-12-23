@@ -49,8 +49,8 @@ export default function Demo() {
   const { error, reload } = users;
   useEffect(() => {
     if (!error) return;
-    const t = setTimeout(reload, 5000);
-    return () => clearTimeout(t);
+    const t = setInterval(reload, 5000); // the error text repeats, so keep a timer running until it clears
+    return () => clearInterval(t);
   }, [error, reload]);
   const [failed, setFailed] = useState("");
   const go = (sub: string) => {
