@@ -4,14 +4,38 @@
     {
       "name": "backend",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "cd backend && AUTH_MODE=dev AUTH_JWT_SECRET=dev-secret-dev-secret-dev-secret-00 DEMO_DATA=true DB_BACKEND=memory EVENT_BUS=inline CORS_ORIGINS=http://localhost:3100 uv run --extra agent uvicorn app.main:app --port 8100"],
+      "runtimeArgs": [
+        "-c",
+        "cd backend && AUTH_MODE=dev AUTH_JWT_SECRET=dev-secret-dev-secret-dev-secret-00 DEMO_DATA=true DB_BACKEND=memory EVENT_BUS=inline CORS_ORIGINS=http://localhost:3100 uv run --extra agent uvicorn app.main:app --port 8100"
+      ],
       "port": 8100
     },
     {
       "name": "frontend",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "cd frontend && NEXT_PUBLIC_API_URL=http://localhost:8100 npm run dev -- --port 3100"],
+      "runtimeArgs": [
+        "-c",
+        "cd frontend && NEXT_PUBLIC_API_URL=http://localhost:8100 npm run dev -- --port 3100"
+      ],
       "port": 3100
+    },
+    {
+      "name": "backend-public-demo",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd backend && PUBLIC_DEMO=true AUTH_JWT_SECRET=dev-secret-dev-secret-dev-secret-00 CORS_ORIGINS=http://localhost:3102 uv run --extra agent uvicorn app.main:app --port 8102"
+      ],
+      "port": 8102
+    },
+    {
+      "name": "frontend-public-demo",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd frontend && NEXT_PUBLIC_PUBLIC_DEMO=true NEXT_PUBLIC_API_URL=http://localhost:8102 npm run dev -- --port 3102"
+      ],
+      "port": 3102
     }
   ]
 }

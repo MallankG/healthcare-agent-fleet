@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useState } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+/** A public demo: anyone can use it, so say plainly that everything is made up. */
+export const PUBLIC_DEMO = process.env.NEXT_PUBLIC_PUBLIC_DEMO === "true";
 const KEY = "relay.session";
 
 export type Role = "patient" | "clinician" | "ops";

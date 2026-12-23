@@ -12,7 +12,7 @@ future slots.
 """
 from datetime import timedelta
 
-from . import approvals, clock, config, recovery, scheduling, supply
+from . import approvals, clock, config, recovery, scheduling, seed, supply
 from .auth import Principal
 from .db import db
 from .errors import Conflict
@@ -25,6 +25,8 @@ OSEI = Principal("prac-osei", "clinician")
 RUIZ = Principal("prac-ruiz", "clinician")
 CHEN = Principal("prac-chen", "clinician")
 NAIR = Principal("prac-nair", "clinician")
+HADDAD = Principal("prac-haddad", "clinician")
+ADEYEMI = Principal("prac-adeyemi", "clinician")
 LEE = Principal("ops-lee", "ops")
 MORA = Principal("ops-mora", "ops")
 
@@ -36,8 +38,20 @@ START = "start"
 ACK = "ack"
 
 
+def _steady(s: list, by: Principal, patient: str, plan: str, days_ago: int, pains: list[int]) -> None:
+    """A plan started `days_ago` days ago with one calm check-in per day."""
+    s.append((days_ago * 24, START, {"by": by, "patient": patient, "plan": plan}))
+    for d, pain in enumerate(pains):
+        s.append((days_ago * 24 - d * 24 - 3, CHECKIN, {"patient": patient, "pain": pain, "fever": False}))
+
+
 def _recovery_story() -> list[tuple[float, str, dict]]:
     s = []
+    # Quiet, ordinary recoveries: what most of a clinician's list looks like.
+    _steady(s, RUIZ, "pat-beatriz", "knee-replacement", 9, [6, 5, 5, 4, 3, 3, 2])  # finished her plan
+    _steady(s, ADEYEMI, "pat-rosa", "hip-replacement", 8, [6, 6, 5, 5, 4, 4, 3, 3])
+    _steady(s, ADEYEMI, "pat-nico", "knee-replacement", 5, [5, 5, 4, 4, 3])
+    _steady(s, HADDAD, "pat-tara", "cardiac-stent", 2, [3, 2])
     # Carol: hip replacement 12 days ago, answered every day -> completed plan.
     s.append((12 * 24, START, {"by": RUIZ, "patient": "pat-carol", "plan": "hip-replacement"}))
     for d, pain in enumerate([6, 6, 5, 5, 4, 4, 3, 3, 2, 2]):
@@ -123,6 +137,13 @@ def _appointments() -> None:
     scheduling.join_waitlist("pat-jun", "dermatology", "patient:pat-jun")
     spare = _book("pat-kofi", "prac-haddad", 1)
     scheduling.cancel("pat-kofi", spare["id"], "patient:pat-kofi")
+    # Everyone else: a full clinic week. Each patient sees the people on their care team.
+    for i, pid in enumerate(list(seed.PATIENTS)[12:]):
+        for k, prac in enumerate(seed.CARE_TEAMS[pid]):
+            service = seed.PRACTITIONERS[prac][1]
+            if seed.SERVICES[service]["requires_referral"]:
+                scheduling.refer(prac, f"clinician:{prac}", pid, service)
+            _book(pid, prac, (i * 5 + k * 11) % 40)
 
 
 # --- supply ------------------------------------------------------------------------
@@ -139,6 +160,12 @@ def _supply() -> None:
     approvals.decide(gauze["review_id"], LEE, False)
     # Masks: the scheduled check found them low and drafted an order as "system"; waiting for ops.
     supply.replenish("masks-n95", requested_by="system")
+    # Suture kits: last week's full cycle. Sanitizer: approved and on its way.
+    sutures = supply.replenish("suture-kit", requested_by=MORA.actor)["case"]
+    approvals.decide(sutures["review_id"], LEE, True)
+    supply.receive(sutures["po_id"], MORA.actor)
+    sanitizer = supply.replenish("sanitizer-500ml", requested_by="system")["case"]
+    approvals.decide(sanitizer["review_id"], MORA, True)
 
 
 def load() -> dict:

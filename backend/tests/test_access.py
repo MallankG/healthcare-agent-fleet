@@ -31,7 +31,7 @@ def test_roles_are_enforced_per_route(client):
 
 def test_search_book_and_double_booking(client):
     found = client.get("/slots", params={"service": "cardiology", "location": "Main Clinic"}, headers=ALICE).json()
-    assert len(found) == 14 and all(s["location"] == "Main Clinic" for s in found)
+    assert len(found) == 60 and all(s["location"] == "Main Clinic" for s in found)
     assert client.post("/appointments", json={"slot_id": SLOT}, headers=ALICE).status_code == 201
     assert client.post("/appointments", json={"slot_id": SLOT}, headers=BOB).status_code == 409
     assert SLOT not in [s["id"] for s in client.get("/slots", headers=BOB).json()]
