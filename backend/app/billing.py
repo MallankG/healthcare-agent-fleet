@@ -86,29 +86,32 @@ def _owned(patient_id: str, bill_id: str) -> dict:
 
 @capability("billing.audit_bill", agent="billing")
 def audit_bill(bill: dict) -> list[dict]:
-    """One finding per line at most, the strongest first."""
+    """One finding per line, with every reason that applies to it."""
     covers = bill["insurance"]["covers"]
     seen: set[tuple[str, str]] = set()
     findings = []
     for line in bill["lines"]:
         share = _share(line, covers)
         appt = repo.get_appointment(line["appointment_id"]) if line["appointment_id"] else None
-        list_price = PRICE_LIST[line["code"]][1]
+        # What the patient should owe: the list price, with insurance applied whenever the plan covers it.
+        fair = PRICE_LIST[line["code"]][1] * line["qty"] * (1 - covers)
         key = (line["code"], line["date"])
         if appt and appt["status"] == "cancelled":
-            reason, saving = "Charged for a visit that was cancelled", share
+            reasons, saving = ["Charged for a visit that was cancelled"], share
         elif key in seen:
-            reason, saving = "Same charge billed twice on the same day", share
-        elif line["unit_price"] > list_price:
-            over = (line["unit_price"] - list_price) * line["qty"]
-            reason = f"Priced above the hospital's list price of ${list_price:,.2f}"
-            saving = over * (1 - covers) if line["insurance_applied"] else over
-        elif not line["insurance_applied"] and covers > 0:
-            reason, saving = f"Insurance ({bill['insurance']['name']}) was not applied", share * covers
+            reasons, saving = ["Same charge billed twice on the same day"], share
         else:
             seen.add(key)
-            continue
+            reasons = []
+            if line["unit_price"] > PRICE_LIST[line["code"]][1]:
+                reasons.append(f"Priced above the hospital's list price of ${PRICE_LIST[line['code']][1]:,.2f}")
+            if not line["insurance_applied"] and covers > 0:
+                reasons.append(f"Insurance ({bill['insurance']['name']}) was not applied")
+            saving = share - fair
+            if not reasons or saving < 0.01:
+                continue
         seen.add(key)
+        reason = "; ".join(reasons[:1] + [r[0].lower() + r[1:] for r in reasons[1:]])
         findings.append({"line_id": line["id"], "description": line["description"], "date": line["date"], "reason": reason, "saving": round(saving, 2)})
     return findings
 
@@ -157,10 +160,10 @@ def _dispute_decided(review: dict) -> None:
     bill_id = p["bill_id"]
     if review["status"] == "approved":
         adjustments = [{"line_id": f["line_id"], "reason": f["reason"], "saving": f["saving"], "at": clock.iso()} for f in p["findings"]]
-        db.update("bills", bill_id, lambda b: {**b, "status": "adjusted", "adjustments": adjustments} if b["status"] == "disputed" else b)
+        db.update("bills", bill_id, lambda b: {**b, "status": "adjusted", "adjustments": adjustments} if b["status"] in ("open", "disputed") else b)
         body = f"Billing staff approved your dispute. Your bill was reduced by ${p['saving']:,.2f}."
     else:
-        db.update("bills", bill_id, lambda b: {**b, "status": "upheld"} if b["status"] == "disputed" else b)
+        db.update("bills", bill_id, lambda b: {**b, "status": "upheld"} if b["status"] in ("open", "disputed") else b)
         body = "Billing staff checked your dispute and kept the charges as billed. Reply in your inbox if you have questions."
     outreach.send(f"dispute-decided-{bill_id}", review["patient_id"], body)
 

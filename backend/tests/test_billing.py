@@ -75,3 +75,17 @@ def test_patients_only_see_and_check_their_own_bills(client):
 def test_issuing_twice_keeps_the_first_bill(client):
     bill([line("ecg")])
     assert bill([line("mri-knee")])["lines"][0]["code"] == "ecg"
+
+
+def test_a_line_with_two_errors_gets_both_savings(client):
+    b = bill([line("mri-knee", price=1450.0, insured=False)])  # owes 1450; should owe 1200 * 0.2 = 240
+    [f] = billing.audit_bill(b)
+    assert f["saving"] == 1210.0 and "list price" in f["reason"] and "insurance" in f["reason"]
+
+
+def test_a_decision_still_applies_if_the_bill_was_never_marked_disputed(client):
+    bill([line("xray-knee"), line("xray-knee")])
+    client.post("/bills/bill-1/check", headers=ALICE)
+    db.update("bills", "bill-1", lambda b: {**b, "status": "open"})  # crash between review and bill update
+    client.post("/reviews/review-dispute-bill-1/decision", json={"approve": True}, headers=MORA)
+    assert db.get("bills", "bill-1")["status"] == "adjusted"
