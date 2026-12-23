@@ -20,6 +20,7 @@ import {
   Sun,
   Users,
   type LucideIcon,
+  Receipt,
 } from "lucide-react";
 import { ago, cleanName, getSession, signOut, useLoad, type Role, type Session } from "@/lib/api";
 import { setTheme, useTheme, type ThemeChoice } from "@/lib/hooks";
@@ -33,6 +34,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/patient", label: "Home", icon: House },
     { href: "/patient/book", label: "Book", icon: CalendarPlus },
     { href: "/patient/recovery", label: "Recovery", icon: HeartPulse },
+    { href: "/patient/bills", label: "Bills", icon: Receipt },
     { href: "/patient/assistant", label: "Assistant", icon: Sparkles },
     { href: "/patient/inbox", label: "Inbox", icon: Inbox },
   ],

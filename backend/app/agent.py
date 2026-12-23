@@ -10,12 +10,13 @@ import hashlib
 from google.adk.agents import Agent
 from google.adk.tools import ToolContext
 
-from . import config, scheduling
+from . import billing, config, scheduling
 from .errors import Conflict, NotFound, RuleViolation
 
 NAME = "patient_access"
 INSTRUCTION = (
-    "You help a hospital patient view, book, reschedule and cancel their own appointments. "
+    "You help a hospital patient view, book, reschedule and cancel their own appointments, and check their own bills. "
+    "A bill check finds possible errors and sends a dispute to billing staff, who decide; never promise a refund. "
     "Use the tools for every fact about slots and appointments; never invent or guess one. "
     "Before booking, rescheduling or cancelling, state the exact appointment and get a clear yes. "
     "If a tool returns an error, say what went wrong and offer another option; never claim success. "
@@ -87,7 +88,22 @@ def join_waitlist(service: str, tool_context: ToolContext) -> dict:
     return scheduling.join_waitlist(patient_id, service, actor)
 
 
-TOOLS = [search_slots, list_my_appointments, book_appointment, cancel_appointment, reschedule_appointment, join_waitlist]
+def list_my_bills(tool_context: ToolContext) -> list[dict]:
+    """List the current patient's bills, with each line, what insurance paid and what is due."""
+    patient_id, actor = _who(tool_context)
+    return billing.list_bills(patient_id, actor)
+
+
+def check_my_bill(bill_id: str, tool_context: ToolContext) -> dict:
+    """Check one of the current patient's bills for errors. Any findings go to billing staff as a dispute."""
+    patient_id, actor = _who(tool_context)
+    try:
+        return billing.request_check(patient_id, bill_id, actor)
+    except _ERRORS as e:
+        return _fail(e)
+
+
+TOOLS = [search_slots, list_my_appointments, book_appointment, cancel_appointment, reschedule_appointment, join_waitlist, list_my_bills, check_my_bill]
 
 
 def build(model=None, extra_tools: list | None = None) -> Agent:

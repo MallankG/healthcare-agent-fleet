@@ -1,6 +1,6 @@
 # Relay
 
-A hospital agent fleet: software agents that coordinate patient access, post-procedure recovery follow-up and supply replenishment, with deterministic authorization and human approval for anything clinical or financial.
+A hospital agent fleet: software agents that coordinate patient access, post-procedure recovery follow-up, billing disputes and supply replenishment, with deterministic authorization and human approval for anything clinical or financial.
 
 Built as a production-minded portfolio project: the goal was not a demo that works once, but a system whose safety properties are enforced in code and proven by tests.
 
@@ -24,9 +24,9 @@ Built as a production-minded portfolio project: the goal was not a demo that wor
 
 ## What it does
 
-- **Patients** book, reschedule and cancel appointments by form or by chatting with an assistant, join a waitlist, answer recovery check-ins and read messages.
+- **Patients** book, reschedule and cancel appointments by form or by chatting with an assistant, join a waitlist, answer recovery check-ins, read messages, and see their bills. A billing agent checks a bill for errors (duplicates, prices above the hospital's list, cancelled visits, insurance left off) and drafts a dispute.
 - **Clinicians** start recovery plans for patients in their care, see check-ins, and decide escalations that the plan's rules raise.
-- **Operations** approve drafted purchase orders, watch stock, switch agents and capabilities on or off, and read the audit log.
+- **Operations** approve drafted purchase orders and billing disputes, watch stock, switch agents and capabilities on or off, and read the audit log.
 - **In the background** recovery plans advance for days on a scheduler, missed check-ins are chased then escalated, overdue reviews are re-notified, and low stock opens a replenishment case.
 
 The rules that make this safe are enforced in code, not prompts: a patient's identity comes only from their token; an agent can request a review but never decide one; nothing is ordered until a human other than the requester approves.
@@ -95,6 +95,7 @@ backend/app/
   scheduling.py      booking rules            fhir.py     scheduling repository (memory, FHIR)
   recovery.py        recovery episodes        db.py       document store (memory, Firestore)
   supply.py          replenishment            supplier.py synthetic supplier
+  billing.py         bills, error checks, disputes
   approvals.py       human review queue       events.py   event bus (inline, Pub/Sub)
   capabilities.py    capability registry and on/off flags
   agent.py chat.py   Patient Access agent and conversation runner

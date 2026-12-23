@@ -6,7 +6,7 @@ import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from . import approvals, audit, capabilities, config, events, outreach, ratelimit, recovery, scheduling, seed, supply
+from . import approvals, audit, billing, capabilities, config, events, outreach, ratelimit, recovery, scheduling, seed, supply
 from .auth import Principal, get_principal, require_role
 from .db import db
 
@@ -125,6 +125,16 @@ def my_recovery(p: Principal = Depends(patient)):
 @router.post("/recovery/checkins")
 def checkin(body: CheckIn, p: Principal = Depends(patient)):
     return recovery.check_in(p.sub, body.model_dump(), p.actor)
+
+
+@router.get("/bills")
+def my_bills(p: Principal = Depends(patient)):
+    return billing.list_bills(p.sub, p.actor)
+
+
+@router.post("/bills/{bill_id}/check")
+def check_bill(bill_id: str, p: Principal = Depends(patient)):
+    return billing.request_check(p.sub, bill_id, p.actor)
 
 
 class ChatTurn(BaseModel):

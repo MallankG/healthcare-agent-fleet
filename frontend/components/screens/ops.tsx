@@ -60,7 +60,7 @@ export function OpsHome() {
 export function Approvals() {
   return (
     <Page>
-      <PageHeader eyebrow="Approvals" title="Waiting for a human" lead="You can't approve an order you requested. Orders over $5,000 need two different approvers." />
+      <PageHeader eyebrow="Approvals" title="Waiting for a human" lead="Purchase orders and billing disputes. You can't approve an order you requested, and orders over $5,000 need two different approvers." />
       <ReviewList approve="Approve" reject="Reject" />
     </Page>
   );

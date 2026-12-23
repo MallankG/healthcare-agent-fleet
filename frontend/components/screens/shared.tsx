@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Package, HeartPulse } from "lucide-react";
+import { Package, HeartPulse, Receipt } from "lucide-react";
 import { ago, money, patientName, post, until, useLoad } from "@/lib/api";
 import { AgentTag, Button, EmptyState, ErrorNote, ListSkeleton, StatusPill, useToast } from "@/components/ui/kit";
 
 export type Review = {
   id: string;
-  kind: "recovery_escalation" | "purchase_order";
+  kind: "recovery_escalation" | "purchase_order" | "bill_dispute";
   patient_id: string | null;
   payload: any;
   requested_by: string;
@@ -26,11 +26,20 @@ function describe(r: Review) {
       kind: "Spend approval",
     };
   }
+  if (r.kind === "bill_dispute") {
+    const p = r.payload;
+    return {
+      title: `${patientName(r.patient_id ?? "")}'s bill: ${money(p.saving)} in possible errors`,
+      sub: p.findings.map((f: { description: string; reason: string }) => `${f.description}: ${f.reason.toLowerCase()}`).join(" · "),
+      kind: "Billing dispute",
+    };
+  }
   return { title: `${patientName(r.patient_id ?? "")} needs a look`, sub: r.payload.reasons.join(" · "), kind: "Clinical escalation" };
 }
 
 const past = (verb: string) => verb + (verb.endsWith("e") ? "d" : "ed");
-const requester = (r: string) => (r === "system" ? "the scheduled stock check" : r.split(":")[1] ?? r);
+const requester = (r: string) =>
+  r === "system" ? "the scheduled stock check" : r.startsWith("patient:") ? `${patientName(r.split(":")[1])}, through the billing agent` : (r.split(":")[1] ?? r);
 
 /** Reviews waiting for this person. Agents ask; humans decide. */
 export function ReviewList({
@@ -74,7 +83,7 @@ export function ReviewList({
           <li key={r.id} className="rounded-3xl border border-line p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
               <span aria-hidden className={`grid size-11 shrink-0 place-items-center rounded-full ${clinical ? "bg-wash text-mark-red" : "bg-ai-soft text-ai"}`}>
-                {clinical ? <HeartPulse className="size-5" /> : <Package className="size-5" />}
+                {clinical ? <HeartPulse className="size-5" /> : r.kind === "bill_dispute" ? <Receipt className="size-5" /> : <Package className="size-5" />}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">

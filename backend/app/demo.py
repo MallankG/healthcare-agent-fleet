@@ -12,7 +12,7 @@ future slots.
 """
 from datetime import timedelta
 
-from . import approvals, clock, config, recovery, scheduling, seed, supply
+from . import approvals, billing, clock, config, recovery, scheduling, seed, supply
 from .auth import Principal
 from .db import db
 from .errors import Conflict
@@ -168,6 +168,41 @@ def _supply() -> None:
     approvals.decide(sanitizer["review_id"], MORA, True)
 
 
+PPO = {"name": "Synthetic Health PPO", "covers": 0.8}
+SELF_PAY = {"name": "Self-pay", "covers": 0.0}
+
+
+def _bills() -> None:
+    def day(n: int) -> str:
+        return (clock.now() - timedelta(days=n)).date().isoformat()
+
+    def line(code: str, days_ago: int, price: float | None = None, qty: int = 1, insured: bool = True, appt: str | None = None) -> dict:
+        return {"code": code, "date": day(days_ago), "qty": qty, "unit_price": price or billing.PRICE_LIST[code][1],
+                "insurance_applied": insured, "appointment_id": appt}
+
+    # Alice: knee work-up with an X-ray billed twice and the MRI above list price. Left open to check live.
+    billing.issue("bill-alice-1", "pat-alice", [line("visit-orthopedics", 20), line("xray-knee", 20), line("xray-knee", 20),
+                                                 line("mri-knee", 18, price=1450.0), line("facility-fee", 20)], PPO)
+    # Dev: insurance left off the ECG. Open.
+    billing.issue("bill-dev-1", "pat-dev", [line("visit-cardiology", 15), line("ecg", 15, insured=False), line("blood-panel", 15)], PPO)
+    # Kofi: billed for the cardiology visit he cancelled. He checked it; the dispute waits for billing staff.
+    cancelled = next(a for a in repo.list_appointments("pat-kofi") if a["status"] == "cancelled")
+    billing.issue("bill-kofi-1", "pat-kofi", [{**line("visit-cardiology", 3, appt=cancelled["id"]), "date": cancelled["start"][:10]}, line("facility-fee", 3)], SELF_PAY)
+    billing.request_check("pat-kofi", "bill-kofi-1", "patient:pat-kofi")
+    # Beatriz: physio priced above the list; Mora approved her dispute, so the bill is lower.
+    billing.issue("bill-beatriz-1", "pat-beatriz", [line("visit-orthopedics", 12), line("visit-physiotherapy", 8, price=165.0, qty=3)], PPO)
+    billing.request_check("pat-beatriz", "bill-beatriz-1", "patient:pat-beatriz")
+    approvals.decide("review-dispute-bill-beatriz-1", MORA, True)
+    # Goran: a self-pay blood panel he disputed; Lee checked and kept the charge.
+    billing.issue("bill-goran-1", "pat-goran", [line("visit-general-medicine", 10), line("blood-panel", 10, price=110.0)], SELF_PAY)
+    billing.request_check("pat-goran", "bill-goran-1", "patient:pat-goran")
+    approvals.decide("review-dispute-bill-goran-1", LEE, False)
+    # Correct bills: what most statements look like.
+    for pat, code, n in [("bob", "visit-general-medicine", 25), ("carol", "visit-orthopedics", 14), ("emeka", "visit-dermatology", 9),
+                         ("hana", "visit-cardiology", 30), ("lena", "visit-physiotherapy", 6), ("tara", "visit-cardiology", 4)]:
+        billing.issue(f"bill-{pat}-1", f"pat-{pat}", [line(code, n), line("facility-fee", n)], PPO)
+
+
 def load() -> dict:
     """Load the demo once. Returns what was created, or {"skipped": True}."""
     try:
@@ -182,6 +217,7 @@ def load() -> dict:
         clock.freeze(None)
         _appointments()
         _supply()
+        _bills()
     finally:
         clock.freeze(None)
         config.EVENT_BUS = bus
@@ -200,6 +236,7 @@ def summary() -> dict:
         "audit_entries": len(db.query("audit")),
         "referrals": len(db.query("referrals")),
         "waitlist": len(db.query("waitlist")),
+        "bills": {b["id"]: b["status"] for b in db.query("bills")},
     }
 
 
