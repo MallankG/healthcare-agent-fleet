@@ -2,7 +2,7 @@
  * Relay's mark: two arcs passing a dot between them, the hand-off from an
  * agent to a person. Drawn in SVG so it takes the current text colour.
  */
-export function Mark({ size = 32, className = "" }: { size?: number; className?: string }) {
+function Mark({ size = 32, className = "" }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className={className}>
       <rect width="32" height="32" rx="9" fill="#0b0d12" stroke="rgba(255,255,255,.08)" />

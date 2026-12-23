@@ -94,3 +94,28 @@ def test_client_address_cannot_be_spoofed_through_the_forwarded_header(monkeypat
     monkeypatch.setattr(config, "TRUSTED_PROXY_HOPS", 2)  # behind the load balancer: client, then LB
     assert client_address(_request("1.1.1.1, 203.0.113.7, 35.191.0.1")) == "203.0.113.7"
     assert client_address(_request(None)) == "10.0.0.9"  # header missing: fall back to the socket
+
+
+def test_gemini_budget_answers_busy_when_spent(monkeypatch):
+    import asyncio
+
+    from app import agent, config
+
+    monkeypatch.setattr(config, "MODEL_CALLS_PER_MIN", 100000)
+    monkeypatch.setattr(config, "MODEL_CALLS_PER_DAY", 2)
+    assert asyncio.run(agent.gemini_budget(None, None)) is None
+    assert asyncio.run(agent.gemini_budget(None, None)) is None
+    busy = asyncio.run(agent.gemini_budget(None, None))
+    assert busy.content.parts[0].text == agent.BUSY
+
+    ratelimit.reset()
+    monkeypatch.setattr(config, "MODEL_CALLS_PER_MIN", 1)  # burst of 2, then the next slot is 60 s away
+    assert asyncio.run(agent.gemini_budget(None, None)) is None
+    assert asyncio.run(agent.gemini_budget(None, None)) is None
+    assert asyncio.run(agent.gemini_budget(None, None)).content.parts[0].text == agent.BUSY
+
+
+def test_burst_caps_the_bucket():
+    assert ratelimit.wait_seconds("b", 60, burst=2) == 0
+    assert ratelimit.wait_seconds("b", 60, burst=2) == 0
+    assert ratelimit.wait_seconds("b", 60, burst=2) > 0

@@ -29,7 +29,7 @@ export function signOut(to = "/demo") {
   window.location.href = to;
 }
 
-export async function api<T = any>(path: string, init: RequestInit = {}): Promise<T> {
+async function api<T = any>(path: string, init: RequestInit = {}): Promise<T> {
   const session = getSession();
   const res = await fetch(`${API_URL}${path}`, {
     ...init,

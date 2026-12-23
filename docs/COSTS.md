@@ -97,7 +97,7 @@ GOOGLE_API_KEY=your-key docker compose up --build
 | Model Armor | Screening chat input and output | 2 million tokens a month | — |
 | Cloud Logging | Logs, audit lines | 50 GiB a month | — |
 | Cloud Monitoring alerts | Three alert policies | No charge until 1 September 2027; after that $0.35 a month per metric referenced | Delete or accept roughly $1 a month from that date |
-| Gemini API (API key) | The assistant | A free tier exists for `gemini-3.8-flash` and other Flash models, with rate limits | Backend uses the API key instead of Vertex AI |
+| Gemini API (API key) | The assistant | Free tier. Default `gemini-3.1-flash-lite` allows 15 calls a minute; full Flash models allow only 20 a day. The backend caps its own calls below that (`MODEL_CALLS_PER_MIN`, `MODEL_CALLS_PER_DAY`) | Backend uses the API key instead of Vertex AI |
 | GitHub Actions | CI | 2,000 minutes a month for private repositories on the free plan | — |
 
 ### What is not free, and is therefore switched off or avoided

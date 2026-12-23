@@ -12,7 +12,7 @@ variable "frontend_origin" {
 }
 variable "agent_model" {
   type    = string
-  default = "gemini-3.8-flash"
+  default = "gemini-3.1-flash-lite"
 }
 variable "enable_workers" {
   type        = bool

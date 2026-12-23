@@ -58,7 +58,12 @@ AUTH_FAIL_LIMIT_PER_MIN = int(_get("AUTH_FAIL_LIMIT_PER_MIN", "20"))  # rejected
 # 1 on Cloud Run directly, 2 behind the load balancer. 0 = use the socket address.
 TRUSTED_PROXY_HOPS = int(_get("TRUSTED_PROXY_HOPS", "0"))
 CORS_ORIGINS = [o for o in _get("CORS_ORIGINS").split(",") if o]
-AGENT_MODEL = _get("AGENT_MODEL", "gemini-3.8-flash")
+# Lite model: the free tier allows far more requests per day than the full flash models.
+AGENT_MODEL = _get("AGENT_MODEL", "gemini-3.1-flash-lite")
+# Caps on Gemini calls for the whole process (one chat turn is usually 2-3 calls).
+# Keep them under the API key's free-tier quota so users get a polite "busy" reply, not errors.
+MODEL_CALLS_PER_MIN = int(_get("MODEL_CALLS_PER_MIN", "12"))
+MODEL_CALLS_PER_DAY = int(_get("MODEL_CALLS_PER_DAY", "400"))
 GCP_PROJECT = _get("GOOGLE_CLOUD_PROJECT")
 GCP_LOCATION = _get("GOOGLE_CLOUD_LOCATION", "us-central1")
 AGENT_ENGINE_ID = _get("AGENT_ENGINE_ID")  # set => managed sessions + Memory Bank

@@ -41,7 +41,7 @@ Test count at last update: 75 passing, 14 skipped locally (the skipped ones are 
 - `infra/terraform` has `free_tier = true` by default. Any new resource needs a free allowance, or must be switched off when `free_tier` is true. Record it in [docs/COSTS.md](docs/COSTS.md).
 - `docker compose up --build` runs the whole stack locally at no cost and is verified. Keep it working; it is also the only place the full API has run against a real FHIR server and Firestore together.
 - The assistant uses the Gemini API with a key in free-tier mode (Vertex AI has no free allowance). Free-tier content is used to improve Google's products, so synthetic data only.
-- Default model is `gemini-3.8-flash`, which Google's Gemini API pricing page listed with a free tier on 2026-11-17. `gemini-3.5-flash`, the earlier default, was not on that list.
+- Default model is `gemini-3.1-flash-lite` (changed 2026-12-23). Tested with a real key: the free tier gave `gemini-3.8-flash` only 20 requests a day, while the lite model allows 15 a minute. `agent.gemini_budget` runs before every model call: it waits up to 20 s for a slot under `MODEL_CALLS_PER_MIN` (12, bursts of at most 2) and replies "busy" past that or once `MODEL_CALLS_PER_DAY` (400) is spent.
 
 ## Next, in order
 
@@ -66,6 +66,8 @@ Next 16, Tailwind 4, GSAP/Lenis on the landing page only. The look follows the o
 ## Demo video
 
 `demo/relay/relay.mp4` is a 90-second narrated walkthrough recorded live from the app with ndemo. The story is in `demo/relay/build.py`; `demo/relay/render.sh` starts a fresh stack (ports 8101/3101), records and normalises the sound. `demo/relay/serve.sh stop` shuts the stack down. Run `serve.sh stop` first after changing frontend code, so it rebuilds.
+
+`brag-output/brag-final.mp4` is the 70-second launch film: the 120-second `brag.mp4` cut down, with a billing scene (`composition/compositions/bill.html`, voice `vo12.wav`) after recovery. Rebuild the billing clip with `hyperframes render` on a project whose index mounts only `bill.html`, then splice it with ffmpeg.
 
 ## Public demo
 
@@ -155,6 +157,8 @@ Follow these unless there is a concrete reason not to; record any change here.
 ## Log
 
 Newest first. One line per working session: what changed, what is next.
+
+- 2026-12-23 (session 10, Opus): tested the assistant against real Gemini; the free tier gave `gemini-3.8-flash` only 20 calls a day, so the default is now `gemini-3.1-flash-lite` with an app-wide Gemini limiter (`agent.gemini_budget`). Removed unused frontend code (`Tabs`, needless exports). Launch film re-cut to 70 s with a billing scene. Next: create the Render service from `render.yaml` so the Vercel site has a backend.
 
 - 2026-11-17 (session 2): Built the code for M1 to M5 on `build/milestones`: storage seams verified against HAPI and the Firestore emulator, OIDC, audit, tracing, episodes, supply, chat with scripted-model tests, three portals, Model Armor client, SMART auth, 55-case evaluation suite, Terraform for the full runtime, CI integration and image jobs, deploy workflow, and the readiness, security, runbook and integration docs. Next: the numbered list above, or deployment once the owner provides a project.
 - 2026-12-10 (session 8, Opus): demo data (`app/demo.py`), larger seed (care teams for all 12 patients, 3 recovery plans, 8 stock items), `scripts/demo_check.py`, configurable compose ports. Verified on the in-memory store, and on the FHIR server plus Firestore emulator via compose (demo check, smoke test, 14 integration tests, restart is idempotent). 75 backend tests.
