@@ -110,8 +110,3 @@ infra/terraform/     Google Cloud infrastructure (validated, never applied)
 docs/                everything in the table above
 ```
 
-Deliberate shortcuts are marked in code with `ponytail:` comments naming the limit and the upgrade path. Search for them before relying on a module at scale.
-
-## Acknowledgements
-
-The idea of a coordinated hospital agent fleet was sparked by the [EIR: Healthcare Agent Fleet](https://devpost.com/software/eir-healthcare-agent-fleet) hackathon entry. Relay is a separate implementation; no code was taken from it.

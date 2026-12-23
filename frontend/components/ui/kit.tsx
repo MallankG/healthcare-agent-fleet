@@ -66,43 +66,6 @@ export function AgentTag({ label = "Agent" }: { label?: string }) {
   );
 }
 
-// ---- Tabs with counts ------------------------------------------------------
-
-export function Tabs<T extends string>({
-  tabs,
-  value,
-  onChange,
-  label,
-}: {
-  tabs: { id: T; label: string; count?: number }[];
-  value: T;
-  onChange: (id: T) => void;
-  label: string;
-}) {
-  return (
-    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-line">
-      {tabs.map((tab) => {
-        const active = tab.id === value;
-        return (
-          <button
-            key={tab.id}
-            role="tab"
-            type="button"
-            aria-selected={active}
-            onClick={() => onChange(tab.id)}
-            className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-[15px] transition-colors ${
-              active ? "border-ink font-semibold text-ink" : "border-transparent text-gray-70 hover:text-ink"
-            }`}
-          >
-            {tab.label}
-            {tab.count !== undefined && <span className="tabular text-gray-70">{tab.count}</span>}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 /** Pill chips for filters. */
 export function Chips<T extends string>({
   options,
@@ -245,7 +208,7 @@ export function PageHeader({ title, lead, action, eyebrow }: { title: React.Reac
   );
 }
 
-export function initialsOf(name: string) {
+function initialsOf(name: string) {
   return name
     .replace(/^Dr\.\s*/, "")
     .split(/\s+/)

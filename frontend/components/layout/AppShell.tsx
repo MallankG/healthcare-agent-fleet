@@ -29,7 +29,7 @@ import { Wordmark } from "@/components/brand/Logo";
 
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
-export const NAV: Record<Role, NavItem[]> = {
+const NAV: Record<Role, NavItem[]> = {
   patient: [
     { href: "/patient", label: "Home", icon: House },
     { href: "/patient/book", label: "Book", icon: CalendarPlus },
@@ -51,7 +51,7 @@ export const NAV: Record<Role, NavItem[]> = {
   ],
 };
 
-export const ROLE_LABEL: Record<Role, string> = { patient: "Patient", clinician: "Clinician", ops: "Operations" };
+const ROLE_LABEL: Record<Role, string> = { patient: "Patient", clinician: "Clinician", ops: "Operations" };
 
 function isActive(pathname: string, href: string, all: NavItem[]) {
   if (pathname === href) return true;

@@ -17,7 +17,7 @@ export const CRACKS: Crack[] = [
   { lane: 2, title: "IV sets", meta: "Out by the weekend" },
 ];
 
-export type ScriptKind = "patient" | "system" | "agent" | "review" | "clinician" | "done";
+type ScriptKind = "patient" | "system" | "agent" | "review" | "clinician" | "done";
 export type ScriptMessage = { kind: ScriptKind; text: string; meta?: string };
 export const SCRIPT: ScriptMessage[] = [
   { kind: "patient", text: "Pain 9 out of 10. I have a fever. The knee is hot and swollen.", meta: "Dev · daily check-in, day 3" },

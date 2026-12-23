@@ -22,14 +22,16 @@ _lock = threading.Lock()
 MAX_KEYS = 50_000
 
 
-def wait_seconds(key: str, per_minute: int) -> float:
-    """Spend a token for `key`. Returns 0 if allowed, else seconds until one is available."""
+def wait_seconds(key: str, per_minute: int, burst: int | None = None) -> float:
+    """Spend a token for `key`. Returns 0 if allowed, else seconds until one is available.
+    `burst` caps the bucket (default: a full minute's worth)."""
+    cap = float(burst or per_minute)
     now = _now()
     with _lock:
         if len(_buckets) > MAX_KEYS:
             _buckets.clear()  # bounded memory; everyone gets a fresh bucket
-        tokens, last = _buckets.get(key, (float(per_minute), now))
-        tokens = min(float(per_minute), tokens + (now - last) * per_minute / 60)
+        tokens, last = _buckets.get(key, (cap, now))
+        tokens = min(cap, tokens + (now - last) * per_minute / 60)
         if tokens >= 1:
             _buckets[key] = (tokens - 1, now)
             return 0.0
@@ -56,6 +58,23 @@ def exhausted(key: str, per_minute: int) -> float:
     return 0.0 if tokens >= 1 else (1 - tokens) * 60 / per_minute
 
 
+_days: dict[str, tuple[str, int]] = {}  # key -> (UTC date, count)
+
+
+def daily(key: str, per_day: int) -> bool:
+    """Spend one of today's `per_day` allowance for `key`. False once it is used up."""
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    with _lock:
+        day, used = _days.get(key, (today, 0))
+        if day != today:
+            used = 0
+        if used >= per_day:
+            return False
+        _days[key] = (today, used + 1)
+        return True
+
+
 def reset() -> None:
     with _lock:
         _buckets.clear()
+        _days.clear()

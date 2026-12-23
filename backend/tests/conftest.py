@@ -11,6 +11,8 @@ os.environ.update(
     CHAT_LIMIT_PER_MIN="100000",
     IP_LIMIT_PER_MIN="100000",
     AUTH_FAIL_LIMIT_PER_MIN="100000",
+    MODEL_CALLS_PER_MIN="100000",
+    MODEL_CALLS_PER_DAY="100000",
 )
 
 import time
