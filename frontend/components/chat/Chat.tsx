@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUp, Sparkles } from "lucide-react";
-import { post } from "@/lib/api";
+import { PUBLIC_DEMO, post } from "@/lib/api";
 import { ErrorNote } from "@/components/ui/kit";
 
 type Message = { id: number; me: boolean; text: string };
@@ -143,7 +143,7 @@ export function Chat() {
             <ArrowUp className="size-5" strokeWidth={2.5} />
           </button>
         </form>
-        <p className="px-2 pt-2 text-xs text-gray-70">In an emergency, call your local emergency number. This chat is not monitored for emergencies.</p>
+        <p className="px-2 pt-2 text-xs text-gray-70">In an emergency, call your local emergency number. This chat is not monitored for emergencies.{PUBLIC_DEMO && " Public demo: please don't type real personal or health details."}</p>
       </div>
     </section>
   );

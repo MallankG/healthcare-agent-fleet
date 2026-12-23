@@ -11,9 +11,10 @@ def test_demo_story_through_the_api(client):
     try:
         seeded = demo.load()
         assert demo.load() == {"skipped": True}  # second load is a no-op
-        assert seeded["episodes"] == {"active": 5, "completed": 1, "closed": 0}
+        assert seeded["episodes"] == {"active": 8, "completed": 2, "closed": 0}
         assert seeded["purchase_orders"] == {"po-gloves-m-1": "received", "po-iv-set-1": "draft",
-                                             "po-gauze-4x4-1": "rejected", "po-masks-n95-1": "draft"}
+                                             "po-gauze-4x4-1": "rejected", "po-masks-n95-1": "draft",
+                                             "po-suture-kit-1": "received", "po-sanitizer-500ml-1": "transmitted"}
 
         # Patient: two upcoming appointments, a recovery plan with full adherence, messages.
         appts = [a for a in client.get("/appointments", headers=ALICE).json() if a["status"] == "booked"]

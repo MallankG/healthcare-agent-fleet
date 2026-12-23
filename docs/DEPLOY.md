@@ -1,10 +1,10 @@
 # Deploying Relay
 
-Two ways to run it, cheapest first. Costs and limits are in [COSTS.md](COSTS.md).
+Three ways to run it, cheapest first. Costs and limits are in [COSTS.md](COSTS.md).
 
 ## 1. On your own machine (free, no account, no card)
 
-This is the recommended way to show the project.
+Best for working on it.
 
 1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and start it.
 2. From the repository root, create your settings file:
@@ -21,15 +21,45 @@ This is the recommended way to show the project.
 
 If port 3000 or 8000 is taken, add `FRONTEND_PORT=3200` and `BACKEND_PORT=8200` to `.env`.
 
-## 2. Live on Google Cloud (needs a payment card)
+## 2. Public demo: Vercel + Render (free, no card)
+
+Anyone can open the site, pick a made-up person and use it. No real sign-in.
+
+- **Website:** Vercel project `relay-care-demo`, built from `frontend/`. It deploys itself on every push to `main`.
+- **Backend:** Render free web service `relay-care-demo-api`, defined in [render.yaml](../render.yaml).
+- **One switch:** `PUBLIC_DEMO=true` on the backend. It keeps everything in memory, loads the demo story at startup, uses the demo picker, and refuses to start if anything points at a real database or real sign-in.
+- **What to expect:** the backend sleeps after 15 idle minutes, and the first visit after that waits about a minute (the picker shows a "waking up" note). Each wake-up starts from a fresh demo, so changes visitors make don't last.
+
+### Set up the backend (once)
+
+1. Sign up at <https://render.com> with GitHub. No card is needed.
+2. Click **New → Blueprint**, pick this repository, and confirm. Render reads `render.yaml` and creates `relay-care-demo-api`.
+3. When asked for `GOOGLE_API_KEY`, paste a free key from <https://aistudio.google.com/apikey>, or leave it empty (the assistant then says it is unavailable).
+4. Wait for the first deploy (a few minutes). Check that `https://relay-care-demo-api.onrender.com/healthz` answers.
+
+If Render gives the service a different address, update `NEXT_PUBLIC_API_URL` in the Vercel project's settings and redeploy the website.
+
+### Set up the website (once)
+
+Already done for this project. To redo it on another account:
+
+1. On <https://vercel.com>, choose **Add New → Project**, import the repository, and set the root directory to `frontend`.
+2. Add two environment variables:
+   - `NEXT_PUBLIC_API_URL` = the Render address
+   - `NEXT_PUBLIC_PUBLIC_DEMO` = `true`
+3. Under Deployment Protection, protect previews only, so the main site is public.
+4. If the site's address differs from the ones in `render.yaml`, add it to `CORS_ORIGINS` there, so the backend accepts calls from it.
+
+### Keep it free
+
+- Leave both projects on their free plans, with no card attached. At the limit, they pause instead of charging you.
+- Render gives 750 free hours a month, which is enough for one always-available service.
+
+## 3. A real deployment on Google Cloud (needs a payment card)
 
 Google Cloud asks for a card even on its free tier, and anything past the free allowance is charged. **No step below has ever been run.** Treat each one as a draft and fix this file when reality differs.
 
-**Blocker first:** a cloud deployment refuses the demo user picker, and the portal has no real sign-in page yet. Before deploying, one of these has to happen:
-- add sign-in with an identity provider that issues tokens with a `role` claim (for example Firebase Authentication), or
-- decide to allow the demo picker on a public demo with synthetic data only. This is a code change and a security decision, so make it deliberately.
-
-Then:
+This is for real use, not the public demo. **Blocker first:** it refuses the demo picker, and the portal has no real sign-in page yet. Add sign-in with an identity provider that issues tokens with a `role` claim (for example Firebase Authentication) before using it.
 
 1. Create a Google Cloud project, attach billing, and set a budget alert.
 2. Install `gcloud` and Terraform 1.9+, then sign in: `gcloud auth login` and `gcloud auth application-default login`.
@@ -62,6 +92,6 @@ To stop all charges, run `terraform destroy` in `infra/terraform/`, or shut the 
 
 Operating it after deployment (alerts, rollbacks, incidents) is covered in [RUNBOOK.md](RUNBOOK.md).
 
-## Why not Vercel?
+## Not free
 
-The portal would run on Vercel's free plan, but the backend needs a database and a FHIR server reachable from the internet. Today that means Google Cloud. A free, no-card backend would need a different database; see [COSTS.md](COSTS.md), option 3.
+The load balancer (`enable_load_balancer`) and anything on Google Cloud beyond its allowances cost money. See [COSTS.md](COSTS.md).

@@ -1,0 +1,24 @@
+# The public demo backend on Render's free plan (no card). See docs/DEPLOY.md.
+# Free instances sleep after 15 idle minutes and take about a minute to wake.
+# Data lives in memory, so every wake-up starts from a fresh demo story.
+services:
+  - type: web
+    name: relay-care-demo-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    healthCheckPath: /healthz
+    autoDeploy: true
+    buildFilter:
+      paths: ["backend/**"]
+    envVars:
+      - key: PUBLIC_DEMO # synthetic data in memory, demo picker sign-in, workers off
+        value: "true"
+      - key: AUTH_JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS # the Vercel site that calls this API
+        value: https://relay-care-demo.vercel.app,https://relay-care-demo-mallank.vercel.app
+      - key: TRUSTED_PROXY_HOPS # Render's proxy adds the visitor's address
+        value: "1"
+      - key: GOOGLE_API_KEY # optional: free Gemini key for the assistant; Render asks for it
+        sync: false

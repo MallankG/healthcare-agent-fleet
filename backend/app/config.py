@@ -7,6 +7,17 @@ def _get(name: str, default: str = "") -> str:
     return os.environ.get(name, default)
 
 
+# A public demo: anyone can open it and pick a synthetic person, with no real
+# sign-in. This one switch turns on the demo settings and refuses anything that
+# could hold real data. Data lives in memory and is rebuilt on every restart.
+PUBLIC_DEMO = _get("PUBLIC_DEMO", "false") == "true"
+if PUBLIC_DEMO:
+    for name, value in {"AUTH_MODE": "dev", "DB_BACKEND": "memory", "EVENT_BUS": "inline", "DEMO_DATA": "true"}.items():
+        if os.environ.setdefault(name, value) != value:
+            raise RuntimeError(f"PUBLIC_DEMO=true needs {name}={value}")
+    if _get("FHIR_BASE_URL") or _get("WORKERS_ENABLED", "false") != "false":
+        raise RuntimeError("PUBLIC_DEMO=true runs on in-memory data only, with background workers off")
+
 AUTH_MODE = _get("AUTH_MODE", "oidc")  # oidc | dev
 AUTH_JWT_SECRET = _get("AUTH_JWT_SECRET")  # dev mode only
 OIDC_ISSUER = _get("OIDC_ISSUER")

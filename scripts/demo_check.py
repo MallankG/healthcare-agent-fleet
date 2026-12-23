@@ -69,7 +69,7 @@ check("Dr. Kim: Dev's high-pain escalation waiting", [r["patient_id"] for r in c
 check("Dr. Nair: Emeka's missed check-ins escalation", [r["payload"]["reasons"] for r in call("/reviews", tok("prac-nair"))] == [["missed check-ins"]])
 check("Dr. Osei: Goran's escalation already acknowledged", call("/reviews", tok("prac-osei")) == [])
 pts = call("/clinician/patients", kim)
-check("Dr. Kim: 3 patients in care", sorted(p["patient_id"] for p in pts) == ["pat-alice", "pat-dev", "pat-kofi"])
+check("Dr. Kim: 6 patients in care", sorted(p["patient_id"] for p in pts) == ["pat-alice", "pat-dev", "pat-elif", "pat-kofi", "pat-maya", "pat-wen"])
 
 # Operations
 lee = tok("ops-lee")

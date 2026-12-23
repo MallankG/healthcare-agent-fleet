@@ -20,8 +20,12 @@ PRACTITIONERS = {
     "prac-chen": ("Dr. Chen (synthetic)", "dermatology", "loc-east"),
     "prac-nair": ("Dr. Nair (synthetic)", "general-medicine", "loc-north"),
     "prac-haddad": ("Dr. Haddad (synthetic)", "cardiology", "loc-east"),
+    "prac-adeyemi": ("Dr. Adeyemi (synthetic)", "orthopedics", "loc-north"),
+    "prac-silva": ("Dr. Silva (synthetic)", "physiotherapy", "loc-east"),
 }
-PATIENTS = {f"pat-{n}": f"{n.title()} Synthetic" for n in ["alice", "bob", "carol", "dev", "emeka", "fatima", "goran", "hana", "ines", "jun", "kofi", "lena"]}
+PATIENTS = {f"pat-{n}": f"{n.title()} Synthetic" for n in ["alice", "bob", "carol", "dev", "emeka", "fatima", "goran", "hana", "ines", "jun", "kofi", "lena",
+                                                       "maya", "nico", "omar", "priya", "quinn", "rosa", "sami", "tara", "uma",
+                                                       "victor", "wen", "yusuf", "zara", "arjun", "beatriz", "chloe", "diego", "elif"]}
 OPS = {"ops-lee": "Lee (ops, synthetic)", "ops-mora": "Mora (ops, synthetic)"}
 USERS = (
     [{"sub": s, "role": "patient", "name": n} for s, n in PATIENTS.items()]
@@ -41,6 +45,24 @@ CARE_TEAMS = {
     "pat-jun": ["prac-chen"],
     "pat-kofi": ["prac-kim", "prac-haddad"],
     "pat-lena": ["prac-ruiz"],
+    "pat-maya": ["prac-kim"],
+    "pat-nico": ["prac-adeyemi", "prac-silva"],
+    "pat-omar": ["prac-haddad"],
+    "pat-priya": ["prac-chen"],
+    "pat-quinn": ["prac-nair"],
+    "pat-rosa": ["prac-adeyemi", "prac-silva"],
+    "pat-sami": ["prac-ruiz"],
+    "pat-tara": ["prac-haddad", "prac-nair"],
+    "pat-uma": ["prac-chen"],
+    "pat-victor": ["prac-adeyemi"],
+    "pat-wen": ["prac-kim"],
+    "pat-yusuf": ["prac-silva"],
+    "pat-zara": ["prac-nair"],
+    "pat-arjun": ["prac-haddad"],
+    "pat-beatriz": ["prac-ruiz", "prac-adeyemi"],
+    "pat-chloe": ["prac-chen"],
+    "pat-diego": ["prac-nair", "prac-silva"],
+    "pat-elif": ["prac-kim", "prac-haddad"],
 }
 PLANS = {
     "knee-replacement": {
@@ -89,17 +111,28 @@ STOCK = {
     "gauze-4x4": {"on_hand": 90, "on_order": 0, "reorder_point": 200, "reorder_qty": 600, "max_unit_price": 0.15},
     "alcohol-swab": {"on_hand": 2400, "on_order": 0, "reorder_point": 1000, "reorder_qty": 3000, "max_unit_price": 0.03},
     "wound-dressing": {"on_hand": 140, "on_order": 0, "reorder_point": 80, "reorder_qty": 200, "max_unit_price": 2.50},
+    "suture-kit": {"on_hand": 35, "on_order": 0, "reorder_point": 50, "reorder_qty": 150, "max_unit_price": 4.00},
+    "blood-tube": {"on_hand": 1200, "on_order": 0, "reorder_point": 600, "reorder_qty": 2000, "max_unit_price": 0.25},
+    "bandage-roll": {"on_hand": 260, "on_order": 0, "reorder_point": 150, "reorder_qty": 400, "max_unit_price": 0.80},
+    "sanitizer-500ml": {"on_hand": 60, "on_order": 0, "reorder_point": 80, "reorder_qty": 240, "max_unit_price": 3.50},
+    "catheter-14fr": {"on_hand": 110, "on_order": 0, "reorder_point": 60, "reorder_qty": 150, "max_unit_price": 2.20},
+    "thermometer-cover": {"on_hand": 3000, "on_order": 0, "reorder_point": 1500, "reorder_qty": 5000, "max_unit_price": 0.02},
 }
 
 
-def slots(start: datetime, days: int = 7) -> list[dict]:
-    """6 practitioners x 7 days x 2 times = 84 slots, with stable IDs."""
-    # 10:00 and 14:00 on the clinic's wall clock, stored as UTC.
+HOURS = (9, 10, 11, 14, 15, 16)
+
+
+def slots(start: datetime, days: int = 14) -> list[dict]:
+    """8 practitioners x the weekdays in the next 14 days x 6 times, with stable IDs."""
+    # Times are on the clinic's wall clock, stored as UTC. Clinics are closed at weekends.
     day0 = start.astimezone(ZoneInfo(config.SITE_TZ)).replace(hour=0, minute=0, second=0, microsecond=0)
     out = []
     for d in range(1, days + 1):
+        if (day0 + timedelta(days=d)).weekday() >= 5:
+            continue
         for prac, (name, service, loc) in PRACTITIONERS.items():
-            for hour in (10, 14):
+            for hour in HOURS:
                 begin = day0 + timedelta(days=d, hours=hour)
                 out.append(
                     {

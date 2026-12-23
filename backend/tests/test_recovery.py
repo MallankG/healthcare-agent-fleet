@@ -21,7 +21,7 @@ def test_only_the_care_team_can_start_or_see_an_episode(client):
     assert client.post("/clinician/episodes", json=START, headers=KIM).status_code == 409
     assert client.get("/clinician/patients/pat-alice/recovery", headers=RUIZ).status_code == 404
     assert len(client.get("/clinician/patients/pat-alice/recovery", headers=KIM).json()["episodes"]) == 1
-    assert {p["patient_id"] for p in client.get("/clinician/patients", headers=KIM).json()} == {"pat-alice", "pat-dev", "pat-kofi"}
+    assert {p["patient_id"] for p in client.get("/clinician/patients", headers=KIM).json()} == {"pat-alice", "pat-dev", "pat-kofi", "pat-maya", "pat-wen", "pat-elif"}
     assert client.post(f"/clinician/episodes/{ep.json()['id']}/close", headers=RUIZ).status_code == 404
 
 
