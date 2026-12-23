@@ -11,6 +11,8 @@ def test_demo_story_through_the_api(client):
     try:
         seeded = demo.load()
         assert demo.load() == {"skipped": True}  # second load is a no-op
+        assert {k: seeded["bills"][k] for k in ("bill-alice-1", "bill-kofi-1", "bill-beatriz-1", "bill-goran-1")} == {
+            "bill-alice-1": "open", "bill-kofi-1": "disputed", "bill-beatriz-1": "adjusted", "bill-goran-1": "upheld"}
         assert seeded["episodes"] == {"active": 8, "completed": 2, "closed": 0}
         assert seeded["purchase_orders"] == {"po-gloves-m-1": "received", "po-iv-set-1": "draft",
                                              "po-gauze-4x4-1": "rejected", "po-masks-n95-1": "draft",
@@ -36,6 +38,8 @@ def test_demo_story_through_the_api(client):
 
         # Ops: two orders waiting (IV sets already has one of two approvals), stock reflects the received gloves.
         ops = client.get("/reviews", headers=LEE).json()
+        assert [r["payload"]["bill_id"] for r in ops if r["kind"] == "bill_dispute"] == ["bill-kofi-1"]
+        ops = [r for r in ops if r["kind"] == "purchase_order"]
         assert {r["payload"]["item"] for r in ops} == {"iv-set", "masks-n95"}
         assert next(r for r in ops if r["payload"]["item"] == "iv-set")["decisions"][0]["by"] == "ops-mora"
         stock = {s["id"]: s for s in client.get("/supply", headers=LEE).json()["stock"]}

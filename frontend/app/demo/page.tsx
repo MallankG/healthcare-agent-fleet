@@ -16,7 +16,7 @@ const GROUPS: { role: Role; title: string; line: string }[] = [
 ];
 // What each person's screens show, from the demo story (backend/app/demo.py).
 const STORY: Record<string, string> = {
-  "pat-alice": "Two visits booked, knee recovery going well",
+  "pat-alice": "Knee recovery going well, a bill with errors to check",
   "pat-dev": "Pain hit 9 with a fever last night",
   "pat-emeka": "Went quiet after day 1 of a stent plan",
   "pat-goran": "Hip plan; a fever was already looked at",
@@ -26,7 +26,7 @@ const STORY: Record<string, string> = {
   "pat-fatima": "Started a knee plan yesterday",
   "pat-rosa": "Day 8 of a hip plan, steady",
   "pat-tara": "Two days after a heart stent",
-  "pat-beatriz": "Finished a knee plan",
+  "pat-beatriz": "Finished a knee plan, bill reduced after a dispute",
   "prac-kim": "Dev's escalation is waiting",
   "prac-nair": "Emeka has gone quiet",
   "prac-osei": "Refers patients to orthopedics",
@@ -35,7 +35,7 @@ const STORY: Record<string, string> = {
   "prac-ruiz": "Physiotherapy after joint surgery",
   "prac-chen": "Dermatology clinic, East Pavilion",
   "prac-silva": "Physiotherapy, East Pavilion",
-  "ops-lee": "An N95 mask order needs approval",
+  "ops-lee": "An N95 mask order and a billing dispute need approval",
   "ops-mora": "Approved the gloves order",
 };
 

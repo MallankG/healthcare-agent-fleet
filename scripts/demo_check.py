@@ -73,7 +73,11 @@ check("Dr. Kim: 6 patients in care", sorted(p["patient_id"] for p in pts) == ["p
 
 # Operations
 lee = tok("ops-lee")
-waiting = {r["payload"]["item"] for r in call("/reviews", lee)}
+reviews = call("/reviews", lee)
+waiting = {r["payload"]["item"] for r in reviews if r["kind"] == "purchase_order"}
+check("Ops: Kofi's billing dispute waiting", [r["payload"]["bill_id"] for r in reviews if r["kind"] == "bill_dispute"] == ["bill-kofi-1"])
+alice_bill = call("/bills", tok("pat-alice"))[0]
+check("Alice: an open bill with $417.00 due", alice_bill["status"] == "open" and alice_bill["totals"]["due"] == 417.0)
 check("Ops: IV sets and masks waiting for approval", waiting == {"iv-set", "masks-n95"}, ", ".join(sorted(waiting)))
 pos = {p["id"]: p["status"] for p in call("/supply", lee)["purchase_orders"]}
 check("Ops: gloves received, gauze rejected", pos.get("po-gloves-m-1") == "received" and pos.get("po-gauze-4x4-1") == "rejected")
