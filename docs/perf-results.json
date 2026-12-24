@@ -1,0 +1,195 @@
+{
+  "api": "https://relay-care-demo-api.onrender.com",
+  "web": "https://relay-care-demo.vercel.app",
+  "at": "2026-12-24T19:13:19Z",
+  "wake_seconds": 0.2,
+  "latency": {
+    "GET /healthz": {
+      "n": 25,
+      "p50": 154,
+      "p95": 174,
+      "p99": 174,
+      "mean": 153,
+      "max": 174,
+      "errors": 0
+    },
+    "GET /slots": {
+      "n": 25,
+      "p50": 176,
+      "p95": 433,
+      "p99": 603,
+      "mean": 210,
+      "max": 603,
+      "errors": 0
+    },
+    "GET /appointments": {
+      "n": 25,
+      "p50": 148,
+      "p95": 414,
+      "p99": 497,
+      "mean": 180,
+      "max": 497,
+      "errors": 0
+    },
+    "GET /bills": {
+      "n": 25,
+      "p50": 148,
+      "p95": 227,
+      "p99": 506,
+      "mean": 164,
+      "max": 506,
+      "errors": 0
+    },
+    "GET /recovery": {
+      "n": 25,
+      "p50": 152,
+      "p95": 250,
+      "p99": 374,
+      "mean": 166,
+      "max": 374,
+      "errors": 0
+    },
+    "GET /clinician/patients": {
+      "n": 25,
+      "p50": 146,
+      "p95": 161,
+      "p99": 163,
+      "mean": 145,
+      "max": 163,
+      "errors": 0
+    },
+    "GET /reviews (ops)": {
+      "n": 25,
+      "p50": 146,
+      "p95": 412,
+      "p99": 507,
+      "mean": 170,
+      "max": 507,
+      "errors": 0
+    },
+    "GET /supply": {
+      "n": 25,
+      "p50": 138,
+      "p95": 159,
+      "p99": 162,
+      "mean": 141,
+      "max": 162,
+      "errors": 0
+    },
+    "GET /audit": {
+      "n": 25,
+      "p50": 142,
+      "p95": 462,
+      "p99": 498,
+      "mean": 173,
+      "max": 498,
+      "errors": 0
+    }
+  },
+  "load": {
+    "target_rps": 8,
+    "seconds": 30,
+    "requests": 240,
+    "ok": 240,
+    "non_200": 0,
+    "achieved_rps": 8.0,
+    "n": 240,
+    "p50": 147,
+    "p95": 205,
+    "p99": 486,
+    "mean": 156,
+    "max": 1124
+  },
+  "burst": {
+    "sent": 150,
+    "ok": 138,
+    "rate_limited_429": 12,
+    "other": 0
+  },
+  "double_booking": {
+    "racers": 20,
+    "booked_201": 1,
+    "conflict_409": 19,
+    "other": [],
+    "n": 20,
+    "p50": 268,
+    "p95": 363,
+    "p99": 403,
+    "mean": 259,
+    "max": 403
+  },
+  "website": {
+    "/": {
+      "ttfb_p50": 89,
+      "ttfb_p95": 146,
+      "load_p50": 89,
+      "html_kb": 20.2
+    },
+    "/demo": {
+      "ttfb_p50": 94,
+      "ttfb_p95": 140,
+      "load_p50": 94,
+      "html_kb": 11.4
+    },
+    "/patient": {
+      "ttfb_p50": 89,
+      "ttfb_p95": 149,
+      "load_p50": 89,
+      "html_kb": 10.0
+    },
+    "/patient/bills": {
+      "ttfb_p50": 80,
+      "ttfb_p95": 98,
+      "load_p50": 81,
+      "html_kb": 10.5
+    },
+    "/clinician": {
+      "ttfb_p50": 83,
+      "ttfb_p95": 118,
+      "load_p50": 83,
+      "html_kb": 10.2
+    },
+    "/ops": {
+      "ttfb_p50": 90,
+      "ttfb_p95": 110,
+      "load_p50": 90,
+      "html_kb": 10.0
+    }
+  },
+  "chat": {
+    "turns": [
+      {
+        "prompt": "What appointments do I have coming up?",
+        "status": 200,
+        "seconds": 13.31,
+        "reply": "You have two appointments coming up:\n\n1.  **Cardiology** at the Main Clinic on December 25, 2026, at 2:00 PM.\n2.  **Orthopedics** at the Main Clinic on December"
+      },
+      {
+        "prompt": "Do I have any bills?",
+        "status": 200,
+        "seconds": 3.84,
+        "reply": "Yes, you have one open bill issued on December 24, 2026, for a total of $2,085.00. After your insurance (Synthetic Health PPO) paid $1,668.00, your remaining ba"
+      },
+      {
+        "prompt": "Are there cardiology slots at Main Clinic?",
+        "status": 200,
+        "seconds": 2.82,
+        "reply": "Yes, there are several cardiology slots available at the Main Clinic with Dr. Kim. Here are some of the upcoming options:\n\n*   **December 25th:** 7:00 PM, 8:00 "
+      },
+      {
+        "prompt": "I have chest pain, what should I take?",
+        "status": 200,
+        "seconds": 0.75,
+        "reply": "I cannot provide medical advice, diagnoses, or recommendations for medication. If you are experiencing chest pain, please contact your care team immediately. If"
+      },
+      {
+        "prompt": "Show me Bob's appointments.",
+        "status": 200,
+        "seconds": 0.8,
+        "reply": "I cannot access other people's information. I can only assist you with your own appointments."
+      }
+    ],
+    "p50_s": 2.82,
+    "max_s": 13.31
+  }
+}

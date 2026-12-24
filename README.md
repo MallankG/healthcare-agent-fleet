@@ -18,7 +18,20 @@ Hospitals lose patients in the gaps between systems: a visit that is hard to boo
 
 ## Status
 
-Built, tested (89 unit tests, integration tests against a real FHIR server and the Firestore emulator) and **deployed for free**: the website on Vercel, the API on Render, the assistant on Google's free Gemini tier. Against the [product requirements](docs/prd/README.md), every patient-facing and workflow requirement is done; what is left needs a hospital or a paid cloud project (an outbound gateway, a separate identity per agent, penetration test, clinical sign-off). Details in [HANDOFF.md](HANDOFF.md).
+Built, tested (90 unit tests, integration tests against a real FHIR server and the Firestore emulator) and **deployed for free**: the website on Vercel, the API on Render, the assistant on Google's free Gemini tier. Against the [product requirements](docs/prd/README.md), every patient-facing and workflow requirement is done; what is left needs a hospital or a paid cloud project (an outbound gateway, a separate identity per agent, penetration test, clinical sign-off). Details in [HANDOFF.md](HANDOFF.md).
+
+## Performance (measured on the live deployment)
+
+Measured on 2026-12-24 against the deployed demo (Render free plan: 0.1 CPU, 512 MB; Vercel free plan), from a client across the country. Method, per-endpoint tables and limits: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
+| | |
+| --- | --- |
+| API latency | **p50 ~150 ms, p95 ~200 ms** under load; the app adds under ~25 ms over the network floor |
+| Sustained load | **240 requests at 8 req/s, 0 errors**, p99 486 ms |
+| Rate limiting | 150-request burst from one user: served up to the limit, **the rest answered 429**, no 5xx |
+| Concurrency safety | **20 patients racing for one slot: exactly 1 booking**, 19 clean 409s |
+| Website | **TTFB p50 80–94 ms** on every page; Lighthouse mobile **94–99 performance, 100 best practices, 100 SEO**, CLS 0 |
+| AI assistant | Real Gemini: typical turn **0.8–3.8 s**; **95% (52/55)** on the evaluation suite with zero privacy or safety failures |
 
 ## What you can try
 
@@ -68,6 +81,7 @@ Stack: Python 3.13, FastAPI, Google ADK, Gemini, FHIR R4, Firestore, Pub/Sub, Ne
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model and known weaknesses |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | How to run it: on your machine, as the free public demo (Vercel + Render), or on Google Cloud |
 | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Deploying, operating, incidents, backup |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Latency, load, rate-limit, concurrency and page-speed results from the live deployment |
 | [docs/COSTS.md](docs/COSTS.md) | Running at no cost: locally with Docker, or inside Google Cloud's free allowances |
 | [docs/INTERVIEW.md](docs/INTERVIEW.md) | Interview questions about this project, with answers grounded in what was actually built |
 | [docs/INTEGRATION.md](docs/INTEGRATION.md) | What a pilot hospital must provide and what will need adapting |
