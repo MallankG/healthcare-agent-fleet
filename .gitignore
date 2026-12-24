@@ -22,3 +22,4 @@ demo/relay/audio/
 demo/relay/error-*.png
 .ndemo/
 frontend/*.tsbuildinfo
+viral-hook/

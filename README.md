@@ -4,7 +4,7 @@
 
 **Live demo:** <https://relay-care-demo.vercel.app>. Pick a made-up patient, clinician or operations lead; no sign-up. The backend sleeps when idle, so the first load can take about a minute.
 
-**Launch film:** [brag-output/brag-final.mp4](brag-output/brag-final.mp4) (70 s). **Walkthrough:** [demo/relay/relay.mp4](demo/relay/relay.mp4) (90 s).
+**Videos:** [launch film](brag-output/brag-60.mp4) (60 s, narrated) · [hook film](demo/relay-hook-60s.mp4) (60 s, fast-cut; [7 s cut](demo/relay-hook-7s.mp4)) · [walkthrough](demo/relay/relay.mp4) (90 s, recorded live). The hook films flash between light and dark in the first seconds.
 
 > Synthetic data only. Not HIPAA compliant, not a medical device, and it does not diagnose. [docs/READINESS.md](docs/READINESS.md) says exactly what is and is not proven.
 

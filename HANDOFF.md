@@ -67,7 +67,7 @@ Next 16, Tailwind 4, GSAP/Lenis on the landing page only. The look follows the o
 
 `demo/relay/relay.mp4` is a 90-second narrated walkthrough recorded live from the app with ndemo. The story is in `demo/relay/build.py`; `demo/relay/render.sh` starts a fresh stack (ports 8101/3101), records and normalises the sound. `demo/relay/serve.sh stop` shuts the stack down. Run `serve.sh stop` first after changing frontend code, so it rebuilds.
 
-`brag-output/brag-final.mp4` is the 70-second launch film: the 120-second `brag.mp4` cut down, with a billing scene (`composition/compositions/bill.html`, voice `vo12.wav`) after recovery. Rebuild the billing clip with `hyperframes render` on a project whose index mounts only `bill.html`, then splice it with ffmpeg.
+`brag-output/brag-60.mp4` is the 60-second launch film: the 120-second `brag.mp4` cut down (hook, reveal, booking, recovery, billing, outro), with a billing scene (`composition/compositions/bill.html`, voice `vo12.wav`) after recovery. Rebuild the billing clip with `hyperframes render` on a project whose index mounts only `bill.html`, then splice it with ffmpeg.
 
 ## Public demo
 
@@ -157,6 +157,8 @@ Follow these unless there is a concrete reason not to; record any change here.
 ## Log
 
 Newest first. One line per working session: what changed, what is next.
+
+- 2026-12-24 (session 13, Opus): final videos. `brag-output/brag-60.mp4` (60 s: hook, reveal, booking, recovery, billing, outro). `demo/relay-hook-60s.mp4` and `relay-hook-7s.mp4` from the viral-hook-launch skill (installed in ~/.agents/skills); its Remotion project lives untracked in `viral-hook/` with `STRETCH` in `src/timeline.ts` (8.53 = 60 s, 1 = 7 s).
 
 - 2026-12-24 (session 12, Opus): live performance run with `scripts/perf_check.py` against Render + Vercel: API p50 ~150 ms, 240 req at 8 req/s with 0 errors, burst answered 429, 20-way slot race booked once, TTFB 80-94 ms, Lighthouse mobile 94-99. Results in docs/PERFORMANCE.md and README. Not measured: cold start.
 
