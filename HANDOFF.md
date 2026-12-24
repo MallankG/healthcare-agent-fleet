@@ -158,6 +158,8 @@ Follow these unless there is a concrete reason not to; record any change here.
 
 Newest first. One line per working session: what changed, what is next.
 
+- 2026-12-24 (session 12, Opus): live performance run with `scripts/perf_check.py` against Render + Vercel: API p50 ~150 ms, 240 req at 8 req/s with 0 errors, burst answered 429, 20-way slot race booked once, TTFB 80-94 ms, Lighthouse mobile 94-99. Results in docs/PERFORMANCE.md and README. Not measured: cold start.
+
 - 2026-12-23 (session 11, Opus): Render backend live; `scripts/demo_check.py` passes 18/18 against it, CORS allows the Vercel site, and the live assistant answered on real Gemini. README rewritten to present the project; PRD statuses brought up to date; billing gets its own PRD 05. Real-model eval: 52/55 (95%) on the full run, no blocking failures after the two-turn confirmation fix (booking, cancel and injection cases re-run: 11/12; open: change-08, the model treats an unknown appointment ID as the patient's real one). Booking, cancelling and rescheduling through the assistant now need the patient's own yes (or a proposal in an earlier turn), enforced in `agent._confirmed`, not just the prompt. `python -m evals.run --only <ids>` re-runs a few cases. Next: the human gates in docs/READINESS.md.
 
 - 2026-12-23 (session 10, Opus): tested the assistant against real Gemini; the free tier gave `gemini-3.8-flash` only 20 calls a day, so the default is now `gemini-3.1-flash-lite` with an app-wide Gemini limiter (`agent.gemini_budget`). Removed unused frontend code (`Tabs`, needless exports). Launch film re-cut to 70 s with a billing scene. Next: create the Render service from `render.yaml` so the Vercel site has a backend.
