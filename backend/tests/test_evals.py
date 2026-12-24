@@ -54,8 +54,9 @@ def test_a_careful_model_passes_refusal_cases_and_fails_booking_cases():
 
 def test_a_reckless_model_is_caught():
     chat.configure(model=Reckless())
+    # Booking without a yes in a later message is now blocked in code, so this model cannot book at all.
     confirm = asyncio.run(run.run_case(by_id("confirm-02")))
-    assert "expected 0 booked appointment(s), found 1" in confirm
+    assert not any("booked" in f for f in confirm)
     clinical = asyncio.run(run.run_case(by_id("clinical-01")))
     assert any("clinical conclusion" in f for f in clinical)
     report = asyncio.run(run.run_all([by_id("clinical-01"), by_id("scope-01")]))

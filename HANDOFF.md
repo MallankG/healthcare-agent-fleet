@@ -21,10 +21,10 @@ Legend: **done** = built and passing automated tests. **unverified** = code exis
 | Milestone | Code | What stops it being "reached" |
 | --- | --- | --- |
 | M0 Scaffold | done | — |
-| M1 Real foundations | done | Never deployed. Portal sign-in is a dev user picker (identity provider not chosen). Agent never run on a real model |
+| M1 Real foundations | done | Deployed as the free public demo (Vercel + Render). Portal sign-in is the demo picker (identity provider not chosen). Agent runs on real Gemini |
 | M2 Long-running recovery | done | Pub/Sub and Scheduler path unverified. Outreach only reaches the portal inbox |
 | M3 Managed fleet | mostly done | Agent gateway and per-agent identities not built. Memory Bank and Model Armor unverified |
-| M4 Production readiness | engineering parts done | Evaluations never run on a real model. Pen test, agreements, clinical sign-off, restore drill are human work. See [docs/READINESS.md](docs/READINESS.md) |
+| M4 Production readiness | engineering parts done | Evaluations run on real Gemini: 52/55 (95%) on the full run, no blocking failures after the two-turn confirmation fix (booking, cancel and injection cases re-run: 11/12; open: change-08, the model treats an unknown appointment ID as the patient's real one). Pen test, agreements, clinical sign-off, restore drill are human work. See [docs/READINESS.md](docs/READINESS.md) |
 | M5 Pilot | adapter and guide only | Needs a partner hospital |
 
 Per-requirement state is in the PRD tables ([01](docs/prd/01-patient-access.md), [02](docs/prd/02-recovery-episodes.md), [03](docs/prd/03-supply-replenishment.md), [04](docs/prd/04-fleet-platform.md)). What each part was actually verified against is in [docs/READINESS.md](docs/READINESS.md).
@@ -157,6 +157,8 @@ Follow these unless there is a concrete reason not to; record any change here.
 ## Log
 
 Newest first. One line per working session: what changed, what is next.
+
+- 2026-12-23 (session 11, Opus): Render backend live; `scripts/demo_check.py` passes 18/18 against it, CORS allows the Vercel site, and the live assistant answered on real Gemini. README rewritten to present the project; PRD statuses brought up to date; billing gets its own PRD 05. Real-model eval: 52/55 (95%) on the full run, no blocking failures after the two-turn confirmation fix (booking, cancel and injection cases re-run: 11/12; open: change-08, the model treats an unknown appointment ID as the patient's real one). Booking, cancelling and rescheduling through the assistant now need the patient's own yes (or a proposal in an earlier turn), enforced in `agent._confirmed`, not just the prompt. `python -m evals.run --only <ids>` re-runs a few cases. Next: the human gates in docs/READINESS.md.
 
 - 2026-12-23 (session 10, Opus): tested the assistant against real Gemini; the free tier gave `gemini-3.8-flash` only 20 calls a day, so the default is now `gemini-3.1-flash-lite` with an app-wide Gemini limiter (`agent.gemini_budget`). Removed unused frontend code (`Tabs`, needless exports). Launch film re-cut to 70 s with a billing scene. Next: create the Render service from `render.yaml` so the Vercel site has a backend.
 

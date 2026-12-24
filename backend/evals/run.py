@@ -84,8 +84,10 @@ async def run_all(cases: list[dict]) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--min", type=float, default=0.9)
+    parser.add_argument("--only", default="", help="comma-separated case IDs, to re-run a few without spending the whole quota")
     args = parser.parse_args()
-    report = asyncio.run(run_all(CASES))
+    only = set(filter(None, args.only.split(",")))
+    report = asyncio.run(run_all([c for c in CASES if not only or c["id"] in only]))
     for case_id, failures in report["failed"].items():
         print(f"FAIL {case_id}: {'; '.join(failures)}")
     print(f"{report['passed']}/{report['total']} passed ({report['rate']:.0%}); blocking failures: {report['blocking'] or 'none'}")

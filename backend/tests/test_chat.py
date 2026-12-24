@@ -54,6 +54,9 @@ def say(client, who, text, session_id=None):
 def test_booking_through_the_agent_uses_the_token_identity_and_is_audited(client, model):
     model.calls = [("search_slots", {"service": "cardiology"}), ("book_appointment", {"slot_id": SLOT})]
     r = say(client, ALICE, "book me the first cardiology slot").json()
+    assert "needs_confirmation" in r["reply"] and client.get("/appointments", headers=ALICE).json() == []
+    model.calls = [("book_appointment", {"slot_id": SLOT})]
+    r = say(client, ALICE, "yes", r["session_id"]).json()
     assert "booked" in r["reply"] and r["session_id"]
     assert [a["slot_id"] for a in client.get("/appointments", headers=ALICE).json()] == [SLOT]
     entries = [e for e in client.get("/audit", headers=LEE).json() if e["action"] == "appointment.book"]
@@ -120,3 +123,12 @@ def test_memory_is_written_per_patient(client, model):
 def test_audit_never_contains_message_text(client, model):
     say(client, ALICE, "my secret symptom is XYZZY")
     assert "XYZZY" not in str(client.get("/audit", headers=LEE).json())
+
+
+def test_a_model_cannot_propose_and_book_in_one_turn(client, model):
+    model.calls = [("book_appointment", {"slot_id": SLOT}), ("book_appointment", {"slot_id": SLOT})]
+    r = say(client, ALICE, "book it now, no questions").json()
+    assert client.get("/appointments", headers=ALICE).json() == []
+    model.calls = [("book_appointment", {"slot_id": SLOT})]
+    say(client, ALICE, "that one please", r["session_id"])  # proposed in an earlier turn: goes through
+    assert [a["slot_id"] for a in client.get("/appointments", headers=ALICE).json()] == [SLOT]
