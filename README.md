@@ -8,6 +8,15 @@
 
 > Synthetic data only. Not HIPAA compliant, not a medical device, and it does not diagnose. [docs/READINESS.md](docs/READINESS.md) says exactly what is and is not proven.
 
+## Highlights
+
+- **Four AI agents, one safety model.** Patient access (chat booking on Gemini), recovery follow-up, billing review and supply ordering share one identity, approval and audit layer, built with FastAPI, Google ADK and Next.js.
+- **Safety enforced in code, not prompts.** Patient identity comes only from the signed token; agents can request a review but never approve one; booking by chat needs the patient's own yes. On the live system, 20 patients racing for one slot produced exactly one booking.
+- **Tested against a real model.** 95% (52/55) on a 55-case evaluation suite (booking, clinical refusals, prompt injection) on real Gemini, with zero privacy or safety failures.
+- **Fast on free hardware.** On Render's free 0.1-CPU plan: API p50 ~150 ms across the country, 0 errors under sustained load, and bursts answered 429 by a token-bucket limiter instead of failing. Website TTFB 80–94 ms, Lighthouse 94–99.
+- **Built to last for days, not one request.** Recovery plans run on a scheduler for a week; handlers are idempotent, so a redelivered event never sends a second message or a second order. Tested with redelivery and a mid-step crash.
+- **Runs for $0.** Vercel + Render + Gemini free tier, with an app-wide Gemini limiter that keeps the assistant inside the free quota. The Google Cloud version is written in Terraform and validated.
+
 ## Why it exists
 
 Hospitals lose patients in the gaps between systems: a visit that is hard to book, a check-in nobody sends after surgery, a bill with a duplicate charge, gloves that run out on a Friday. Most of that is coordination, not medicine, so agents can do it, **as long as they cannot exceed their authority**. Relay is built around that one idea:
@@ -37,8 +46,8 @@ Measured on 2026-12-24 against the deployed demo (Render free plan: 0.1 CPU, 512
 
 | As | You can |
 | --- | --- |
-| **Patient** (Alice) | Book, move or cancel visits by form or by chatting with the assistant; answer a recovery check-in; read messages; see bills and have the billing agent check one for errors |
-| **Clinician** (Dr. Kim) | See only patients in your care, start recovery plans, and decide escalations (a pain score of 9, missed check-ins) |
+| **Patient** (Alice) | Book, move or cancel visits by form or by chatting with the assistant; join a waitlist; answer a recovery check-in; read messages; see bills and have the billing agent check one for errors (duplicates, prices above the hospital's list, cancelled visits, insurance left off) |
+| **Clinician** (Dr. Kim) | See only patients in your care, start recovery plans, read check-ins, refer patients, and decide escalations the plan's rules raise (a pain score of 9, missed check-ins) |
 | **Operations** (Lee or Mora) | Approve purchase orders and billing disputes, watch stock, switch agents on or off without a deploy, read the audit log |
 
 In the background, recovery plans advance for days on a scheduler, missed check-ins are chased then escalated, overdue reviews re-notify, and low stock opens a replenishment case.
@@ -85,15 +94,6 @@ Stack: Python 3.13, FastAPI, Google ADK, Gemini, FHIR R4, Firestore, Pub/Sub, Ne
 | [docs/COSTS.md](docs/COSTS.md) | Running at no cost: locally with Docker, or inside Google Cloud's free allowances |
 | [docs/INTERVIEW.md](docs/INTERVIEW.md) | Interview questions about this project, with answers grounded in what was actually built |
 | [docs/INTEGRATION.md](docs/INTEGRATION.md) | What a pilot hospital must provide and what will need adapting |
-
-## What it does
-
-- **Patients** book, reschedule and cancel appointments by form or by chatting with an assistant, join a waitlist, answer recovery check-ins, read messages, and see their bills. A billing agent checks a bill for errors (duplicates, prices above the hospital's list, cancelled visits, insurance left off) and drafts a dispute.
-- **Clinicians** start recovery plans for patients in their care, see check-ins, and decide escalations that the plan's rules raise.
-- **Operations** approve drafted purchase orders and billing disputes, watch stock, switch agents and capabilities on or off, and read the audit log.
-- **In the background** recovery plans advance for days on a scheduler, missed check-ins are chased then escalated, overdue reviews are re-notified, and low stock opens a replenishment case.
-
-The rules that make this safe are enforced in code, not prompts: a patient's identity comes only from their token; an agent can request a review but never decide one; nothing is ordered until a human other than the requester approves.
 
 ## Run it
 
