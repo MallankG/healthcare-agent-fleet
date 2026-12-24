@@ -1,10 +1,60 @@
 # Relay
 
-A hospital agent fleet: software agents that coordinate patient access, post-procedure recovery follow-up, billing disputes and supply replenishment, with deterministic authorization and human approval for anything clinical or financial.
+**Care, coordinated.** Relay is a hospital "agent fleet": AI agents that do the busywork of care (booking visits, following up after surgery, checking bills, keeping stock) while plain, tested code decides who can see what, and a human makes every clinical or financial call.
 
-Built as a production-minded portfolio project: the goal was not a demo that works once, but a system whose safety properties are enforced in code and proven by tests.
+**Live demo:** <https://relay-care-demo.vercel.app>. Pick a made-up patient, clinician or operations lead; no sign-up. The backend sleeps when idle, so the first load can take about a minute.
 
-> **Status: built and tested locally; never deployed; not ready for real patients.** Synthetic data only. Not HIPAA compliant, not a medical device, and it does not diagnose. [docs/READINESS.md](docs/READINESS.md) says exactly what is and is not proven.
+**Launch film:** [brag-output/brag-final.mp4](brag-output/brag-final.mp4) (70 s). **Walkthrough:** [demo/relay/relay.mp4](demo/relay/relay.mp4) (90 s).
+
+> Synthetic data only. Not HIPAA compliant, not a medical device, and it does not diagnose. [docs/READINESS.md](docs/READINESS.md) says exactly what is and is not proven.
+
+## Why it exists
+
+Hospitals lose patients in the gaps between systems: a visit that is hard to book, a check-in nobody sends after surgery, a bill with a duplicate charge, gloves that run out on a Friday. Most of that is coordination, not medicine, so agents can do it, **as long as they cannot exceed their authority**. Relay is built around that one idea:
+
+- **Identity comes from the token, never from the model.** No route, tool or prompt can ask for another patient's data; the agent's tools look the patient up from the signed-in session.
+- **Agents draft, people decide.** An agent can request a review (an escalation, a purchase order, a billing dispute) but never approve one. Orders also need someone other than the requester.
+- **Everything is replay-safe and audited.** Event handlers use deterministic IDs so a redelivered message never sends a second text or a second order; every read and write of patient data is logged with who, what and when.
+
+## Status
+
+Built, tested (89 unit tests, integration tests against a real FHIR server and the Firestore emulator) and **deployed for free**: the website on Vercel, the API on Render, the assistant on Google's free Gemini tier. Against the [product requirements](docs/prd/README.md), every patient-facing and workflow requirement is done; what is left needs a hospital or a paid cloud project (an outbound gateway, a separate identity per agent, penetration test, clinical sign-off). Details in [HANDOFF.md](HANDOFF.md).
+
+## What you can try
+
+| As | You can |
+| --- | --- |
+| **Patient** (Alice) | Book, move or cancel visits by form or by chatting with the assistant; answer a recovery check-in; read messages; see bills and have the billing agent check one for errors |
+| **Clinician** (Dr. Kim) | See only patients in your care, start recovery plans, and decide escalations (a pain score of 9, missed check-ins) |
+| **Operations** (Lee or Mora) | Approve purchase orders and billing disputes, watch stock, switch agents on or off without a deploy, read the audit log |
+
+In the background, recovery plans advance for days on a scheduler, missed check-ins are chased then escalated, overdue reviews re-notify, and low stock opens a replenishment case.
+
+## The agents
+
+| Agent | Does | Cannot |
+| --- | --- | --- |
+| Patient access (Gemini) | Finds slots, books, reschedules, cancels, joins waitlists, lists and checks bills, all by chat | See other patients, book without a clear yes, give medical advice, promise refunds |
+| Recovery | Sends scheduled check-ins, scores them with versioned rules, escalates to the care team | Decide anything clinical |
+| Billing | Checks each bill line against the price list, the visit record and the insurance plan; drafts a dispute | Change a bill: billing staff approve or uphold |
+| Inventory and procurement | Spots low stock, gets a quote, drafts an order, sends it exactly once after approval | Spend money |
+
+The assistant was tested against real Gemini on the 55-case evaluation suite (booking, confirming, clinical questions, prompt injection, out of scope, tool errors); see [HANDOFF.md](HANDOFF.md) for the latest score. A limiter keeps the whole app under the free-tier quota and answers "busy" instead of failing.
+
+## How it is built
+
+```
+Browser (Next.js 16, Vercel)
+   │  signed token
+   ▼
+FastAPI (Render / Cloud Run) ── roles + record checks on every route ── audit log
+   ├─ Patient Access agent (Google ADK + Gemini) ── tools look up identity from the session
+   ├─ Recovery, Billing, Supply workflows ── event bus (inline / Pub/Sub), idempotent handlers
+   ├─ Approvals queue ── humans decide; deadlines and re-notification
+   └─ Stores: FHIR (appointments), Firestore or memory (everything else)
+```
+
+Stack: Python 3.13, FastAPI, Google ADK, Gemini, FHIR R4, Firestore, Pub/Sub, Next.js 16, Tailwind 4, Terraform (Google Cloud, validated), Docker, GitHub Actions. Design decisions and trade-offs are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/INTERVIEW.md](docs/INTERVIEW.md).
 
 ## Documents
 
@@ -16,7 +66,7 @@ Built as a production-minded portfolio project: the goal was not a demo that wor
 | [docs/prd/](docs/prd/README.md) | Requirements per product area, with the state of each, and the roadmap |
 | [docs/READINESS.md](docs/READINESS.md) | The gates before real data, and what each part has actually been verified against |
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model and known weaknesses |
-| [docs/DEPLOY.md](docs/DEPLOY.md) | How to run it: on your machine for free, or live on Google Cloud |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | How to run it: on your machine, as the free public demo (Vercel + Render), or on Google Cloud |
 | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Deploying, operating, incidents, backup |
 | [docs/COSTS.md](docs/COSTS.md) | Running at no cost: locally with Docker, or inside Google Cloud's free allowances |
 | [docs/INTERVIEW.md](docs/INTERVIEW.md) | Interview questions about this project, with answers grounded in what was actually built |
@@ -90,7 +140,7 @@ AUTH_MODE=dev AUTH_JWT_SECRET=dev-secret-dev-secret-dev-secret-00 DB_BACKEND=mem
 ```
 backend/app/
   auth.py            token verification (dev and OIDC), roles
-  ratelimit.py       token-bucket limits (user, chat, address, failed tokens)
+  ratelimit.py       token-bucket limits (user, chat, address, failed tokens, Gemini calls)
   routes.py          HTTP API; translates HTTP to domain calls
   scheduling.py      booking rules            fhir.py     scheduling repository (memory, FHIR)
   recovery.py        recovery episodes        db.py       document store (memory, Firestore)

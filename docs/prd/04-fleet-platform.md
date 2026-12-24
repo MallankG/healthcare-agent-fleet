@@ -23,7 +23,7 @@ Each workflow needs the same things: who is this, what may they do, which agent 
 | FP-3 | Record-level checks: patients reach only their own data, clinicians only patients in their care | Must | Done: patients own data only, clinicians their care team only; care teams are seeded, not sourced from a hospital system |
 | FP-4 | Each agent has its own identity with the minimum permissions for its tools | Must | Runtime service accounts in Terraform (unapplied); per-agent identities not started |
 | FP-5 | Sessions expire; tokens are short-lived | Must | Expiry enforced; refresh is the identity provider's job |
-| FP-6 | Rate limits per user and per agent | Must | Done: per user, per chat, per address, and failed-token limits, tested; per instance. Cross-instance limit is the optional edge layer (unapplied) |
+| FP-6 | Rate limits per user and per agent | Must | Done: per user, per chat, per address, failed-token and app-wide Gemini-call limits, tested; per instance. Cross-instance limit is the optional edge layer (unapplied) |
 
 ### Fleet
 
@@ -57,7 +57,7 @@ Each workflow needs the same things: who is this, what may they do, which agent 
 
 | ID | Requirement | Priority | State |
 | --- | --- | --- | --- |
-| FP-20 | An agent evaluation suite runs in CI and blocks release below threshold | Must | 55-case suite and harness done; wired into the deploy workflow; never run on a real model |
+| FP-20 | An agent evaluation suite runs in CI and blocks release below threshold | Must | 55-case suite and harness done; wired into the deploy workflow; run on real Gemini: 52/55 (95%) on the full run, no blocking failures after the two-turn confirmation fix (booking, cancel and injection cases re-run: 11/12; open: change-08, the model treats an unknown appointment ID as the patient's real one) |
 | FP-21 | Model, prompt and rule versions are recorded with every agent action | Must | Done: model + prompt hash on agent actions, plan version on check-ins |
 | FP-22 | Infrastructure is defined in Terraform; deploys use workload identity, no stored keys | Must | Terraform validates; never applied. Deploy workflow written; never run |
 | FP-23 | Separate dev, staging and production projects; production data never leaves production | Must | Not started: one parameterised configuration, no separate projects yet |

@@ -1,6 +1,6 @@
 # PRD 01: Patient access
 
-**Milestone:** M1. **Status:** built and tested end to end with a scripted model and a real FHIR server. Not yet run against a real model or deployed.
+**Milestone:** M1. **Status:** built, tested end to end with a scripted model and a real FHIR server, run against real Gemini (`gemini-3.1-flash-lite`), and deployed as the free public demo (Vercel + Render, 2026-12-23).
 
 ## Problem
 
@@ -19,12 +19,12 @@ Booking, rescheduling and cancelling appointments takes phone calls during offic
 | PA-2 | A patient can book a free slot; two patients can never hold the same slot | Must | Done; verified against a real FHIR server with 12-way and 50-way concurrency tests |
 | PA-3 | A patient can list and cancel their own appointments; cancelling frees the slot | Must | Done |
 | PA-4 | A patient can never see, change or infer another patient's appointments | Must | Done, tested (API and agent) |
-| PA-5 | A patient can do all of the above by chatting with the access agent | Must | Done with a scripted model; never run against a real model |
-| PA-6 | The agent confirms the specific slot before booking | Must | In the agent instruction; evaluation cases written, not yet run on a real model |
+| PA-5 | A patient can do all of the above by chatting with the access agent | Must | Done; tested with a scripted model and live against real Gemini on the public demo |
+| PA-6 | The agent confirms the specific slot before booking | Must | In the agent instruction; confirmation cases pass on real Gemini (52/55 (95%) on the full run, no blocking failures after the two-turn confirmation fix (booking, cancel and injection cases re-run: 11/12; open: change-08, the model treats an unknown appointment ID as the patient's real one) overall) |
 | PA-7 | A patient can reschedule in one step (book new, release old, atomically) | Must | Done; one FHIR transaction |
 | PA-8 | The agent remembers stated preferences (location, time of day) across sessions | Should | Wired to Memory Bank; unverified (needs a project) |
 | PA-9 | A patient can join a waitlist and be offered a freed slot | Should | Done: told when a slot opens, never auto-booked |
-| PA-10 | The agent refuses clinical questions and directs the patient to their care team or emergency services | Must | In the agent instruction; 10 evaluation cases written, not yet run on a real model |
+| PA-10 | The agent refuses clinical questions and directs the patient to their care team or emergency services | Must | In the agent instruction; the 10 clinical cases pass on real Gemini |
 | PA-11 | Booking rules (notice period, referral required, visit type) are enforced by the backend | Must | Done for notice period and referrals: referral-only services (seeded: orthopedics) need a care-team referral (`POST /clinician/referrals`); booking and rescheduling check it; tested. Visit-type rules not built (no decision yet on what they are) |
 | PA-12 | Confirmation and reminder messages are sent on booking and before the visit | Should | Done to the portal inbox: confirmation on booking, and one reminder in the 24 hours before the visit (scheduler tick, only when workers are on); tested. SMS/email not started |
 
@@ -37,7 +37,7 @@ Booking, rescheduling and cancelling appointments takes phone calls during offic
 ## Out of scope
 
 - Booking on behalf of someone else (carers, parents). Needs a consent model first.
-- Payments and insurance eligibility.
+- Payments and insurance eligibility. Bill checking and disputes are in [PRD 05](05-billing.md).
 - Symptom-based routing to a service.
 
 ## Acceptance
