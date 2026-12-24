@@ -158,7 +158,7 @@ Follow these unless there is a concrete reason not to; record any change here.
 
 Newest first. One line per working session: what changed, what is next.
 
-- 2026-12-24 (session 13, Opus): final videos. `brag-output/brag-60.mp4` (60 s: hook, reveal, booking, recovery, billing, outro). `demo/relay-hook-60s.mp4` and `relay-hook-7s.mp4` from the viral-hook-launch skill (installed in ~/.agents/skills); its Remotion project lives untracked in `viral-hook/` with `STRETCH` in `src/timeline.ts` (8.53 = 60 s, 1 = 7 s).
+- 2026-12-24 (session 13, Opus): final videos. `brag-output/brag-60.mp4` (60 s: hook, reveal, booking, recovery, billing, outro). `demo/relay-hook-60s.mp4` and `relay-hook-7s.mp4` from the viral-hook-launch skill (installed in ~/.agents/skills); its Remotion project is in `viral-hook/` (README there) with `STRETCH` in `src/timeline.ts` (8.53 = 60 s, 1 = 7 s).
 
 - 2026-12-24 (session 12, Opus): live performance run with `scripts/perf_check.py` against Render + Vercel: API p50 ~150 ms, 240 req at 8 req/s with 0 errors, burst answered 429, 20-way slot race booked once, TTFB 80-94 ms, Lighthouse mobile 94-99. Results in docs/PERFORMANCE.md and README. Not measured: cold start.
 
