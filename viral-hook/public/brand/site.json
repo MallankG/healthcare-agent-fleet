@@ -1,0 +1,29 @@
+{
+  "siteName": "",
+  "title": "Relay",
+  "description": "AI agents that run the busywork of a hospital and hand every hard call back to a human. Synthetic demo data only.",
+  "h1": "Here is what usually happens to that message. Then, what Relay does with it.",
+  "h2": [
+    "Today, it falls between the cracks.",
+    "The same message, with Relay holding the thread.",
+    "The model proposes. Code decides.",
+    "Care, coordinated. Try it from any seat."
+  ],
+  "h3": [
+    "The model proposes. Code decides.",
+    "Hard calls go to a human.",
+    "Every action, on the record."
+  ],
+  "nav": [
+    "Relay",
+    "Open the demo"
+  ],
+  "buttons": [
+    "Open the demo"
+  ],
+  "code": [],
+  "accents": [
+    "#2fe0a8",
+    "#077a5a"
+  ]
+}

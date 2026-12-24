@@ -1,0 +1,106 @@
+{
+  "name": "Relay",
+  "domain": "relay-care-demo.vercel.app",
+  "accent": "#2fe0a8",
+  "dark": false,
+  "logo": {
+    "from": "navbar",
+    "kind": "badge",
+    "light": false,
+    "ratio": 1
+  },
+  "phoneLogo": {
+    "x": 39,
+    "y": 32.5
+  },
+  "fonts": {
+    "display": "Bricolage Grotesque",
+    "body": "Bricolage Grotesque",
+    "weight": 400,
+    "faces": [
+      {
+        "family": "Bricolage Grotesque",
+        "file": "font-0.woff2",
+        "weight": "200 800"
+      }
+    ]
+  },
+  "headline": "Care, coordinated.",
+  "shout": "Code decides.",
+  "footer": "relay-care-demo.vercel.app",
+  "intro": [
+    "Booking",
+    "Recovery",
+    "Supply"
+  ],
+  "prompt": "Can I move my appointment?",
+  "chips": [
+    "Book",
+    "Recovery",
+    "Bills"
+  ],
+  "keys": [
+    "r",
+    "e"
+  ],
+  "words": [
+    "Agents",
+    "Approvals",
+    "Audit",
+    "Humans"
+  ],
+  "topics": [
+    "Booking",
+    "Waitlists",
+    "Check-ins",
+    "Escalations",
+    "Bills",
+    "Disputes",
+    "Stock",
+    "Orders"
+  ],
+  "ends": "for hospitals",
+  "command": "$ open relay-care-demo.vercel.app",
+  "rows": [
+    {
+      "title": "Booking assistant",
+      "text": "Moved Alice to Thursday, 2 PM",
+      "icon": "CalendarCheck"
+    },
+    {
+      "title": "Recovery check-in",
+      "text": "Pain 9 with fever: Dr. Kim notified",
+      "icon": "HeartPulse"
+    },
+    {
+      "title": "Billing agent",
+      "text": "Duplicate X-ray found: $82 to review",
+      "icon": "Receipt"
+    },
+    {
+      "title": "Supply",
+      "text": "500 gloves drafted, waiting for approval",
+      "icon": "Package"
+    }
+  ],
+  "icons": [
+    "Stethoscope",
+    "CalendarCheck",
+    "HeartPulse",
+    "Receipt",
+    "Package",
+    "ShieldCheck",
+    "Bell",
+    "ClipboardCheck",
+    "Hospital"
+  ],
+  "shots": [
+    "page-0.png",
+    "page-1.png",
+    "page-2.png",
+    "page-3.png"
+  ],
+  "screen": "page-1.png",
+  "closeup": "page-1.png",
+  "sound": "bed.mp3"
+}
