@@ -8,6 +8,12 @@
 
 > Synthetic data only. Not HIPAA compliant, not a medical device, and it does not diagnose. [docs/READINESS.md](docs/READINESS.md) says exactly what is and is not proven.
 
+![Relay's clinician screen: two patients whose recovery check-ins need a person to look, each with an Acknowledge button](docs/images/clinician-queue.png)
+
+| Patient | Operations |
+| --- | --- |
+| ![Patient home screen with the next visit, recovery check-ins and messages](docs/images/patient-home.png) | ![Operations command center with two agent-drafted orders waiting for approval and a stock watch list](docs/images/operations-command-center.png) |
+
 ## Highlights
 
 - **Four AI agents, one safety model.** Patient access (chat booking on Gemini), recovery follow-up, billing review and supply ordering share one identity, approval and audit layer, built with FastAPI, Google ADK and Next.js.
