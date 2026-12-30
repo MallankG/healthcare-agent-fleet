@@ -2,23 +2,33 @@ name: CI
 on:
   push:
     branches: [main, "build/**"]
+    paths-ignore: ["*.md", "docs/**"]  # no check reads these
   pull_request:
+    paths-ignore: ["*.md", "docs/**"]
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:  # a newer push stops the older run
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
       - run: uv sync --frozen --extra agent
       - run: uv run pytest -q
 
   integration:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       hapi:
         image: hapiproject/hapi:latest
@@ -27,16 +37,19 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen --extra agent --extra gcp
-      - name: Start the Firestore emulator
-        run: >
-          docker run -d -p 8085:8085 gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
-          gcloud beta emulators firestore start --host-port=0.0.0.0:8085
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+      - name: Start the Firestore emulator and install the packages
+        run: |
+          docker run -d -p 8085:8085 gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators \
+            gcloud beta emulators firestore start --host-port=0.0.0.0:8085 &
+          uv sync --frozen --extra agent --extra gcp
+          wait $!
       - name: Wait for FHIR server and emulator
         run: |
-          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8080/fhir/metadata && break; sleep 5; done
+          for i in $(seq 1 150); do curl -sf -o /dev/null http://localhost:8080/fhir/metadata && break; sleep 2; done
           for i in $(seq 1 30); do curl -s -o /dev/null http://localhost:8085 && break; sleep 2; done
       - run: uv run pytest -q -m integration
         env:
@@ -47,9 +60,17 @@ jobs:
   stack:
     # The whole app as docker compose runs it: real FHIR server, Firestore emulator, backend.
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - run: docker compose up -d --build fhir firestore backend
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The FHIR server needs most of a minute to start, so the backend image is built meanwhile.
+      - run: |
+          docker compose up -d fhir firestore &
+          docker compose build backend
+          wait $!
+          docker compose up -d backend
       - run: python3 scripts/demo_check.py
       - run: ./scripts/smoke.sh
       - if: failure()
@@ -57,32 +78,44 @@ jobs:
 
   frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
 
   images:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - run: docker build -t backend backend
-      - run: docker build -t frontend --build-arg NEXT_PUBLIC_API_URL=https://api.invalid frontend
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Runs every step of both Dockerfiles. Nothing uses the images here, so they are not packed up.
+      - run: docker buildx build --output type=cacheonly backend
+      - run: docker buildx build --output type=cacheonly --build-arg NEXT_PUBLIC_API_URL=https://api.invalid frontend
 
   terraform:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: infra/terraform
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v4
       - run: terraform fmt -check
       - run: terraform init -backend=false
       - run: terraform validate
