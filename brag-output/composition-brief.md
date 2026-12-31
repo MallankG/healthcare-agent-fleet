@@ -17,7 +17,6 @@ A 120-second keynote launch film for Relay, told as problem → solution → pit
   - `frontend/app/{patient,clinician,ops}/page.tsx` (screens)
   - `frontend/components/*`
   - `backend/app/*` (behaviour behind each claim)
-  - `docs/INTERVIEW.md` (numbers)
 - **Copy that appears verbatim:** "Care, coordinated." and "The AI that knows when to call a human."
 - **Recreated UI:** the assistant chat, the gradient "Next appointment" card, the recovery check-in and progress ring, the clinician "Waiting for you" queue, the purchase-order draft with its status badges, the fleet switches and the audit rows.
 

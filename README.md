@@ -82,7 +82,7 @@ FastAPI (Render / Cloud Run) ── roles + record checks on every route ── 
    └─ Stores: FHIR (appointments), Firestore or memory (everything else)
 ```
 
-Stack: Python 3.13, FastAPI, Google ADK, Gemini, FHIR R4, Firestore, Pub/Sub, Next.js 16, Tailwind 4, Terraform (Google Cloud, validated), Docker, GitHub Actions. Design decisions and trade-offs are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/INTERVIEW.md](docs/INTERVIEW.md).
+Stack: Python 3.13, FastAPI, Google ADK, Gemini, FHIR R4, Firestore, Pub/Sub, Next.js 16, Tailwind 4, Terraform (Google Cloud, validated), Docker, GitHub Actions. Design decisions and trade-offs are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Documents
 
@@ -98,7 +98,6 @@ Stack: Python 3.13, FastAPI, Google ADK, Gemini, FHIR R4, Firestore, Pub/Sub, Ne
 | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Deploying, operating, incidents, backup |
 | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Latency, load, rate-limit, concurrency and page-speed results from the live deployment |
 | [docs/COSTS.md](docs/COSTS.md) | Running at no cost: locally with Docker, or inside Google Cloud's free allowances |
-| [docs/INTERVIEW.md](docs/INTERVIEW.md) | Interview questions about this project, with answers grounded in what was actually built |
 | [docs/INTEGRATION.md](docs/INTEGRATION.md) | What a pilot hospital must provide and what will need adapting |
 
 ## Run it
